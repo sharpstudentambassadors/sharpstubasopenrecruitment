@@ -12,7 +12,8 @@ const FIELDS = {
   email: "Email",
   whatsapp: "WhatsApp",
   university: "University",
-  major: "Major and Year",
+  majorName: "Major",
+  enrollmentYear: "Year of Enrollment",
   graduation: "Graduation",
   residence: "Residence",
   instagram: "Instagram",
@@ -145,6 +146,11 @@ function getSheet() {
 function getColumns(sheet) {
   const width = sheet.getLastColumn();
   const headings = width ? sheet.getRange(HEADER_ROW, 1, 1, width).getValues()[0] : [];
+  const old = headings.indexOf("Major and Year"); // the column's name before the year was split off
+  if (old >= 0 && !headings.includes("Major")) {
+    headings[old] = "Major";
+    sheet.getRange(HEADER_ROW, old + 1).setValue("Major");
+  }
   const needed = ["Status", "Applied"].concat(Object.values(FIELDS), Object.values(UPLOADS).map(rule => rule.heading));
   for (const heading of needed) {
     if (headings.includes(heading)) continue;
