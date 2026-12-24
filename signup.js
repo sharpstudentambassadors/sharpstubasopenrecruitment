@@ -41,6 +41,7 @@ function problemWith(el) {
   if (el.type === "file") return fileProblem(el);
   const value = el.value.trim();
   if (!value) return el.required ? "Please answer this question." : "";
+  if (el.name === "graduation" && value === "Before July 2027") return "This program is for students who will not graduate before July 2027.";
   if (el.name === "email" && !/^\S+@\S+\.\S+$/.test(value)) return "Enter a valid email, like name@email.com.";
   if (el.name === "whatsapp" && !/^\+?\d{9,15}$/.test(value.replace(/[\s-]/g, ""))) return "Enter a valid number, like 081234567890.";
   if (el.name === "portfolioLink" && !/^https?:\/\/\S+\.\S+$/i.test(value)) return "Enter a full link, starting with https://.";
@@ -85,7 +86,7 @@ async function collect() {
 async function submitForm(event) {
   event.preventDefault();
   if (closedReason()) return refreshClosed();
-  const fields = [...form.querySelectorAll(".field input, .field textarea")].filter(el => el.id !== "availabilityNo");
+  const fields = [...form.querySelectorAll(".field input, .field select, .field textarea")].filter(el => el.id !== "availabilityNo");
   const wrong = fields.filter(el => !check(el));
   if (wrong.length) return wrong[0].focus();
   const total = Object.keys(UPLOADS).flatMap(name => [...form[name].files]).reduce((sum, file) => sum + file.size, 0);
@@ -133,7 +134,7 @@ form.addEventListener("input", ({ target }) => {
     toggleExplanation();
     return check(document.getElementById("availability"));
   }
-  if (target.closest(".field") && (target.type === "file" || target.hasAttribute("aria-invalid"))) check(target);
+  if (target.closest(".field") && (target.type === "file" || target.tagName === "SELECT" || target.hasAttribute("aria-invalid"))) check(target);
   if (target.name === "portfolioLink" && form.portfolio.hasAttribute("aria-invalid")) check(form.portfolio);
 });
 toggleExplanation();

@@ -13,6 +13,7 @@ const FIELDS = {
   whatsapp: "WhatsApp Number",
   university: "University",
   major: "Major and Year of Enrollment",
+  graduation: "When do you expect to graduate?",
   residence: "Current City or District of Residence",
   instagram: "Instagram Username",
   motivation: "Why do you want to become a SHARP Student Ambassador, and what do you hope to achieve in this role? What can you contribute to the program?",
@@ -58,6 +59,7 @@ function register(data) {
   }
   row.email = row.email.toLowerCase();
   if (!/^\S+@\S+\.\S+$/.test(row.email)) return fail("That email address is not valid.");
+  if (row.graduation !== "July 2027 or later") return fail("This program is for students who will not graduate before July 2027.");
   if (!data.confirm) return fail("Please tick the confirmation box.");
   const link = String(data.portfolioLink || "").trim().slice(0, 500);
   if (link && !/^https?:\/\//i.test(link)) return fail("The portfolio link must start with https://.");
