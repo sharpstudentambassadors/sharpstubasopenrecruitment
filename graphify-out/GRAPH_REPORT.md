@@ -1,12 +1,19 @@
 # Graph Report - sharpstubasopenrecruitment  (2026-12-24)
 
 ## Corpus Check
-- Corpus is ~3,218 words - fits in a single context window. You may not need a graph.
+- 5 files · ~4,331 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 4 file(s) not represented in the graph (top: .woff2 3, (none) 1)
 
 ## Summary
-- 55 nodes · 87 edges · 8 communities
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 12 edges (avg confidence: 0.87)
+- 62 nodes · 98 edges · 8 communities
+- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 13 edges (avg confidence: 0.87)
 - Token cost: 279,112 input · 0 output
+
+## Graph Freshness
+- Built from commit: `c07c8f4e`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Sign-up Backend
@@ -20,9 +27,9 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `Registration Form` - 8 edges
-2. `submitForm()` - 7 edges
-3. `SHARP AQUOS Student Ambassador 2027` - 7 edges
-4. `register()` - 5 edges
+2. `register()` - 7 edges
+3. `submitForm()` - 7 edges
+4. `SHARP AQUOS Student Ambassador 2027` - 7 edges
 5. `setup()` - 4 edges
 6. `doPost()` - 4 edges
 7. `refreshClosed()` - 4 edges
@@ -51,16 +58,16 @@
 ## Communities (8 total, 0 thin omitted)
 
 ### Community 0 - "Sign-up Backend"
-Cohesion: 0.36
-Nodes (9): asText(), doPost(), FIELDS, getFolder(), getSheet(), OPTIONAL, register(), reply() (+1 more)
+Cohesion: 0.27
+Nodes (12): asText(), doPost(), fail(), FIELDS, getFolder(), getSheet(), MIME, readFile() (+4 more)
 
 ### Community 1 - "Recruitment Process and Audience"
 Cohesion: 0.24
 Nodes (10): Hero Illustration: Calling all Students in Yogyakarta, Blue and Green Flat Illustration Style, Yogyakarta Students (target audience), Landing Page (index.html), Stage 1: Application & CV (1-18 January 2027), Eligibility Requirements (Syarat), Recruitment FAQ, What Are We Looking For (candidate qualities) (+2 more)
 
 ### Community 2 - "Form Validation and Submit"
-Cohesion: 0.38
-Nodes (9): button, check(), closedReason(), problemWith(), readBase64(), refreshClosed(), showStatus(), statusBox (+1 more)
+Cohesion: 0.25
+Nodes (12): button, check(), closedReason(), collect(), fileProblem(), problemWith(), readBase64(), refreshClosed() (+4 more)
 
 ### Community 3 - "Setup and Publishing"
 Cohesion: 0.53
@@ -83,21 +90,21 @@ Cohesion: 0.67
 Nodes (3): Poppins Font License, Poppins Typeface, SIL Open Font License 1.1
 
 ## Knowledge Gaps
-- **12 isolated node(s):** `GitHub Pages Publishing`, `SHARP Indonesia`, `DWDG UGM`, `Connect, Create, Grow, Inspire`, `Projects & Value (Feb-May 2027 curriculum)` (+7 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 17 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **12 isolated node(s):** `Blue and Green Flat Illustration Style`, `Yogyakarta Students (target audience)`, `GitHub Pages Publishing`, `DWDG UGM`, `Program Benefit` (+7 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 20 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `README: sharpstubasopenrecruitment` connect `Setup and Publishing` to `Sign-up Backend`, `Recruitment Process and Audience`, `Form Validation and Submit`, `Program Content`?**
-  _High betweenness centrality (0.406) - this node is a cross-community bridge._
+  _High betweenness centrality (0.434) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `Registration Form` (e.g. with `form` and `Stage 1: Application & CV (1-18 January 2027)`) actually correct?**
   _`Registration Form` has 4 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `GitHub Pages Publishing`, `SHARP Indonesia`, `DWDG UGM` to the rest of the system?**
+- **What connects `Blue and Green Flat Illustration Style`, `Yogyakarta Students (target audience)`, `GitHub Pages Publishing` to the rest of the system?**
   _12 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Why does `Landing Page (index.html)` connect `Recruitment Process and Audience` to `Setup and Publishing`, `Program Content`, `Partner Brands`?**
-  _High betweenness centrality (0.253) - this node is a cross-community bridge._
+  _High betweenness centrality (0.226) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `submitForm()` (e.g. with `signup.js` and `Registration Form`) actually correct?**
   _`submitForm()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Why does `Sign-up Page (signup.html)` connect `Setup and Publishing` to `Recruitment Process and Audience`, `Form Validation and Submit`, `Applicant Data and Consent`, `Partner Brands`?**
-  _High betweenness centrality (0.187) - this node is a cross-community bridge._
+  _High betweenness centrality (0.179) - this node is a cross-community bridge._

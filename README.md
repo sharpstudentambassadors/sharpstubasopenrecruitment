@@ -5,7 +5,7 @@ Open recruitment site for SHARP AQUOS Student Ambassador 2027. Plain HTML, CSS a
 - `index.html`: landing page
 - `signup.html`, `signup.js`: sign-up form
 - `config.js`: form endpoint and opening dates
-- `apps-script/Code.js`: saves sign-ups to Google Sheets and CVs to Google Drive
+- `apps-script/Code.js`: saves sign-ups to Google Sheets and uploaded files to Google Drive
 
 ## Turn on the form
 

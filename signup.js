@@ -1,7 +1,14 @@
 const form = document.getElementById("form");
 const button = document.getElementById("submit");
 const statusBox = document.getElementById("status");
-const MAX_CV = 5 * 1024 * 1024;
+const MAX_FILE = 5 * 1024 * 1024;
+const MAX_TOTAL = 25 * 1024 * 1024; // keeps the request under Apps Script's 50 MB limit
+const UPLOADS = {
+  cv: { max: 1, types: /\.pdf$/i, label: "PDF" },
+  portfolio: { max: 1, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
+  twibbon: { max: 1, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
+  follow: { max: 4, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
+};
 
 function showStatus(text, bad = false) {
   statusBox.textContent = text;
@@ -10,26 +17,33 @@ function showStatus(text, bad = false) {
 }
 
 function closedReason(now = Date.now()) {
-  if (now >= Date.parse(CLOSES)) return "Pendaftaran sudah ditutup. Terima kasih atas minatmu!";
-  if (now < Date.parse(OPENS)) return "Pendaftaran dibuka 1 Januari 2027. Kamu bisa lihat isi formulirnya dulu.";
-  if (!ENDPOINT) return "Formulir belum aktif. Pantau @sharp_ambassador untuk info terbaru.";
+  if (now >= Date.parse(CLOSES)) return "Applications are now closed. Thank you for your interest!";
+  if (now < Date.parse(OPENS)) return "Applications open on 1 January 2027. You can read through the questions now.";
+  if (!ENDPOINT) return "This form isn't active yet. Follow @sharp_ambassador for updates.";
   return "";
 }
 
-function problemWith(el) {
-  if (el.type === "checkbox") return el.required && !el.checked ? "Centang untuk melanjutkan." : "";
-  if (el.type === "file") {
-    const file = el.files[0];
-    if (!file) return "Pilih file CV-mu.";
-    if (!/\.pdf$/i.test(file.name)) return "CV harus berformat PDF.";
-    return file.size > MAX_CV ? "Ukuran CV lebih dari 5 MB." : "";
+function fileProblem(el) {
+  const rule = UPLOADS[el.name];
+  const files = [...el.files];
+  if (!files.length) {
+    if (el.name !== "portfolio") return "Please choose a file.";
+    return form.portfolioLink.value.trim() ? "" : "Please upload a file or add a link below.";
   }
+  if (files.length > rule.max) return `Please choose up to ${rule.max} files.`;
+  if (files.some(file => !rule.types.test(file.name))) return `This must be a ${rule.label} file.`;
+  return files.some(file => file.size > MAX_FILE) ? "Each file can be up to 5 MB." : "";
+}
+
+function problemWith(el) {
+  if (el.type === "checkbox") return el.checked ? "" : "Please tick this to continue.";
+  if (el.type === "radio") return form.availability.value ? "" : "Please choose an answer.";
+  if (el.type === "file") return fileProblem(el);
   const value = el.value.trim();
-  if (!value) return el.required ? "Bagian ini wajib diisi." : "";
-  if (el.name === "email" && !/^\S+@\S+\.\S+$/.test(value)) return "Tulis email yang valid, contoh nama@email.com.";
-  if (el.name === "whatsapp" && !/^(\+?62|0)8\d{7,11}$/.test(value.replace(/[\s-]/g, ""))) return "Tulis nomor WhatsApp yang valid, contoh 081234567890.";
-  if (el.name === "semester" && !el.validity.valid) return "Isi semester 1 sampai 14.";
-  if (el.name === "graduation" && value === "before") return "Program ini untuk mahasiswa yang belum akan lulus sampai Juli 2027.";
+  if (!value) return el.required ? "Please answer this question." : "";
+  if (el.name === "email" && !/^\S+@\S+\.\S+$/.test(value)) return "Enter a valid email, like name@email.com.";
+  if (el.name === "whatsapp" && !/^\+?\d{9,15}$/.test(value.replace(/[\s-]/g, ""))) return "Enter a valid number, like 081234567890.";
+  if (el.name === "portfolioLink" && !/^https?:\/\/\S+\.\S+$/i.test(value)) return "Enter a full link, starting with https://.";
   return "";
 }
 
@@ -57,30 +71,44 @@ function readBase64(file) {
   });
 }
 
+async function collect() {
+  const data = Object.fromEntries([...new FormData(form)].filter(([, value]) => typeof value === "string"));
+  if (data.availability === "No") data.availability = "No: " + data.availabilityNote.trim();
+  delete data.availabilityNote;
+  data.files = {};
+  for (const name of Object.keys(UPLOADS)) {
+    data.files[name] = await Promise.all([...form[name].files].map(async file => ({ name: file.name, base64: await readBase64(file) })));
+  }
+  return data;
+}
+
 async function submitForm(event) {
   event.preventDefault();
   if (closedReason()) return refreshClosed();
-  const fields = [...form.querySelectorAll(".field input, .field select, .field textarea")];
+  const fields = [...form.querySelectorAll(".field input, .field textarea")].filter(el => el.id !== "availabilityNo");
   const wrong = fields.filter(el => !check(el));
   if (wrong.length) return wrong[0].focus();
+  const total = Object.keys(UPLOADS).flatMap(name => [...form[name].files]).reduce((sum, file) => sum + file.size, 0);
+  if (total > MAX_TOTAL) {
+    showStatus("Your files add up to more than 25 MB. Please use smaller files, or a link for your portfolio.", true);
+    return statusBox.focus();
+  }
 
   button.disabled = true;
-  button.textContent = "Mengirim…";
+  button.textContent = "Submitting…";
   statusBox.hidden = true;
   try {
-    const data = Object.fromEntries(new FormData(form));
-    const file = form.cv.files[0];
-    data.cv = { name: file.name, base64: await readBase64(file) };
     // A plain string body avoids a CORS preflight, which Apps Script can't answer.
-    const response = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(data) });
+    const response = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(await collect()) });
     const result = await response.json();
     if (!result.ok) throw Object.assign(new Error(), { userMessage: result.error });
     form.hidden = true;
-    showStatus("Pendaftaranmu sudah kami terima! Cek emailmu secara berkala untuk info tahap berikutnya.");
+    document.getElementById("letter").hidden = true;
+    showStatus("We've received your application! Please check your email regularly for the next stage.");
   } catch (error) {
-    showStatus(error.userMessage || "Pendaftaran belum terkirim. Cek koneksimu, lalu coba lagi. Isianmu masih tersimpan di halaman ini.", true);
+    showStatus(error.userMessage || "Your application wasn't sent. Check your connection and try again. Your answers are still on this page.", true);
     button.disabled = false;
-    button.textContent = "Kirim pendaftaran";
+    button.textContent = "Submit application";
   }
   statusBox.focus();
 }
@@ -91,10 +119,22 @@ function refreshClosed() {
   if (reason) showStatus(reason);
 }
 
+function toggleExplanation() {
+  const needed = form.availability.value === "No";
+  document.getElementById("explain").hidden = !needed;
+  form.availabilityNote.required = needed;
+  if (!needed) form.availabilityNote.value = "";
+}
+
 form.addEventListener("submit", submitForm);
 // Re-check while typing, not on blur: an error vanishing on blur moves the page mid-click.
 form.addEventListener("input", ({ target }) => {
-  const pickOnce = target.type === "file" || target.tagName === "SELECT";
-  if (target.closest(".field") && (pickOnce || target.hasAttribute("aria-invalid"))) check(target);
+  if (target.type === "radio") {
+    toggleExplanation();
+    return check(document.getElementById("availability"));
+  }
+  if (target.closest(".field") && (target.type === "file" || target.hasAttribute("aria-invalid"))) check(target);
+  if (target.name === "portfolioLink" && form.portfolio.hasAttribute("aria-invalid")) check(form.portfolio);
 });
+toggleExplanation();
 refreshClosed();

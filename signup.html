@@ -1,66 +1,88 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daftar · SHARP AQUOS Student Ambassador 2027</title>
-<meta name="description" content="Formulir pendaftaran SHARP AQUOS Student Ambassador 2027. Dibuka 1–18 Januari 2027.">
+<title>Apply · SHARP AQUOS Student Ambassador 2027</title>
+<meta name="description" content="Application form for SHARP AQUOS Student Ambassador 2027. Open 1–18 January 2027.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div class="wrap">
-    <a href="index.html"><img src="assets/logos.png" alt="SHARP, SHARP AQUOS Student Ambassador, dwdg. Kembali ke beranda"></a>
-    <nav><a class="btn small ghost" href="index.html">Tentang program</a></nav>
+    <a href="index.html"><img src="assets/logos.png" alt="SHARP, SHARP AQUOS Student Ambassador, dwdg. Back to home"></a>
+    <nav><a class="btn small ghost" href="index.html">About the program</a></nav>
   </div>
 </header>
 
 <main class="wrap signup">
   <aside>
-    <h1>Daftar jadi <span class="blue">ambassador</span></h1>
-    <p>Siapkan CV terbaru dalam format PDF, maksimal 5 MB. Kalau lolos seleksi berkas, detail Self-Interview dikirim lewat email.</p>
-    <p><strong>Pendaftaran 1–18 Januari 2027</strong></p>
+    <h1>Open <span class="blue">Recruitment</span></h1>
+    <p><strong>1–18 January 2027</strong></p>
+    <p>This form is the first stage of the selection process. Please read these guidelines before completing it:</p>
+    <ol class="req">
+      <li>You may answer in either <strong>English or Bahasa Indonesia</strong>. Your choice of language will not affect your assessment.</li>
+      <li>Complete all required fields with accurate and honest information.</li>
+      <li>Prepare your CV and portfolio before you begin.</li>
+      <li>We recommend drafting your essay answers in a separate document before pasting them into this form.</li>
+    </ol>
   </aside>
 
   <div>
     <p class="notice" id="status" role="status" tabindex="-1" hidden></p>
+    <div class="letter" id="letter">
+      <p>Dear Applicant,</p>
+      <p>Greetings from the SHARP Student Ambassador team!</p>
+      <p>SHARP Student Ambassador is a collaborative program between <strong>SHARP Indonesia</strong> and <strong>Do Well Do Good (DWDG) UGM</strong>, designed for university students in Yogyakarta who are passionate about content creation. Through this program, ambassadors will help introduce SHARP smartphones to Gen Z while developing their personal branding, creativity, and leadership skills.</p>
+      <p>Selected ambassadors will take part in onboarding, a series of workshops, content creation, a community-based mini project, and our final event, AQUOSPHERE.</p>
+      <p>All information you provide will be kept confidential and used solely for selection purposes. Should you have any questions, please contact us via Instagram <a href="https://www.instagram.com/sharp_ambassador/">@sharp_ambassador</a>.</p>
+      <p>Thank you for your interest. We look forward to getting to know you!</p>
+      <p>Warm regards,<br>SHARP Student Ambassador Team<br>SHARP Indonesia × DWDG UGM</p>
+    </div>
     <form id="form" novalidate>
+      <p class="hint">All questions are required.</p>
       <fieldset>
-        <legend>Data diri</legend>
-        <div class="field full"><label for="name">Nama lengkap</label><input id="name" name="name" autocomplete="name" maxlength="120" required></div>
-        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="160" required></div>
-        <div class="field"><label for="whatsapp">Nomor WhatsApp</label><input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" maxlength="20" required></div>
+        <legend>Personal Information</legend>
+        <div class="field full"><label for="fullName">Full Name</label><input id="fullName" name="fullName" autocomplete="name" maxlength="120" required></div>
+        <div class="field"><label for="email">Email Address</label><input id="email" name="email" type="email" autocomplete="email" maxlength="160" required></div>
+        <div class="field"><label for="whatsapp">WhatsApp Number</label><input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" maxlength="20" required></div>
+        <div class="field"><label for="university">University</label><input id="university" name="university" maxlength="160" required></div>
+        <div class="field"><label for="major">Major and Year of Enrollment</label><input id="major" name="major" maxlength="160" required></div>
+        <div class="field"><label for="residence">Current City or District of Residence</label><input id="residence" name="residence" maxlength="160" required></div>
+        <div class="field"><label for="instagram">Instagram Username</label><input id="instagram" name="instagram" placeholder="@username" autocapitalize="none" maxlength="60" required><span class="hint">Please ensure your account is public.</span></div>
       </fieldset>
 
       <fieldset>
-        <legend>Kampus</legend>
-        <div class="field full"><label for="university">Perguruan tinggi di D.I. Yogyakarta</label><input id="university" name="university" maxlength="120" required></div>
-        <div class="field"><label for="major">Program studi</label><input id="major" name="major" maxlength="120" required></div>
-        <div class="field"><label for="degree">Jenjang</label><select id="degree" name="degree" required><option value="">Pilih jenjang</option><option>D3</option><option>D4</option><option>S1</option></select></div>
-        <div class="field"><label for="semester">Semester saat ini</label><input id="semester" name="semester" type="number" inputmode="numeric" min="1" max="14" required></div>
-        <div class="field"><label for="graduation">Perkiraan lulus</label><select id="graduation" name="graduation" required><option value="">Pilih waktu</option><option value="before">Sebelum Juli 2027</option><option value="after">Juli 2027 atau setelahnya</option></select></div>
+        <legend>CV and Portfolio</legend>
+        <div class="field full"><label for="cv">Please upload your latest Curriculum Vitae</label><input id="cv" name="cv" type="file" accept=".pdf,application/pdf" required><span class="hint">PDF, up to 5 MB</span></div>
+        <div class="field full"><label for="portfolio">Please upload your portfolio or provide an accessible link, highlighting your content or creative work</label><input id="portfolio" name="portfolio" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><span class="hint">PDF, JPG or PNG, up to 5 MB. Use a link for anything larger.</span></div>
+        <div class="field full"><label for="portfolioLink">Portfolio link (if you are not uploading a file)</label><input id="portfolioLink" name="portfolioLink" type="url" inputmode="url" placeholder="https://" maxlength="500"></div>
       </fieldset>
 
       <fieldset>
-        <legend>Media sosial</legend>
-        <div class="field"><label for="instagram">Username Instagram</label><input id="instagram" name="instagram" placeholder="@username" autocapitalize="none" maxlength="60" required></div>
-        <div class="field"><label for="tiktok">Username TikTok (opsional)</label><input id="tiktok" name="tiktok" placeholder="@username" autocapitalize="none" maxlength="60"></div>
+        <legend>Essay Questions</legend>
+        <div class="field full"><label for="motivation">Why do you want to become a SHARP Student Ambassador, and what do you hope to achieve in this role? What can you contribute to the program?</label><textarea id="motivation" name="motivation" maxlength="5000" required></textarea></div>
+        <div class="field full"><label for="experience">Describe your most meaningful experience in an organization, committee, or other activity. What was your role, what challenges did you face, and what results did you achieve?</label><textarea id="experience" name="experience" maxlength="5000" required></textarea></div>
+        <div class="field full"><label for="strategy">Imagine your friends associate SHARP with home electronics and show little interest in its smartphones. What strategy would you use to capture their interest? Explain your concrete steps.</label><textarea id="strategy" name="strategy" maxlength="5000" required></textarea></div>
+        <div class="field full"><label for="teamwork">Tell us about a time you had to collaborate or resolve a conflict within a team. How did you handle it, and what did you learn?</label><textarea id="teamwork" name="teamwork" maxlength="5000" required></textarea></div>
+        <div class="field full"><label for="ideal">What makes an ideal ambassador? What are your strengths and weaknesses, and how will you make the most of your role throughout the program?</label><textarea id="ideal" name="ideal" maxlength="5000" required></textarea></div>
       </fieldset>
 
       <fieldset>
-        <legend>Motivasi dan CV</legend>
-        <div class="field full"><label for="motivation">Kenapa kamu ingin bergabung?</label><textarea id="motivation" name="motivation" maxlength="1500" required></textarea><span class="hint">Maksimal 1.500 karakter</span></div>
-        <div class="field full"><label for="cv">CV terbaru</label><input id="cv" name="cv" type="file" accept="application/pdf,.pdf" required><span class="hint">PDF, maksimal 5 MB</span></div>
-      </fieldset>
-
-      <fieldset>
-        <legend>Persetujuan</legend>
-        <div class="field check full"><input id="commit" name="commit" type="checkbox" required><label for="commit">Aku mahasiswa aktif dan bersedia mengikuti seluruh rangkaian program Februari–Mei 2027, dengan akun media sosial yang publik.</label></div>
-        <div class="field check full"><input id="consent" name="consent" type="checkbox" required><label for="consent">Aku setuju data dan CV-ku digunakan panitia SHARP Student Ambassador untuk proses seleksi.</label></div>
+        <legend>Commitment</legend>
+        <div class="field full" role="radiogroup" aria-labelledby="availability-label">
+          <span class="label" id="availability-label">Are you available on these dates? 13, 20 (online), 21, and 27 February; 3 April (tentative); and 22 May 2027</span>
+          <div class="option"><input id="availability" name="availability" type="radio" value="Yes, all dates." required><label for="availability">Yes, all dates.</label></div>
+          <div class="option"><input id="availabilityNo" name="availability" type="radio" value="No"><label for="availabilityNo">No, with explanation</label></div>
+        </div>
+        <div class="field full" id="explain" hidden><label for="availabilityNote">Which dates can't you make, and why?</label><input id="availabilityNote" name="availabilityNote" maxlength="1000"></div>
+        <div class="field full"><label for="twibbon">Upload proof that you have posted the twibbon.</label><input id="twibbon" name="twibbon" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required><span class="hint">JPG, PNG or PDF, up to 5 MB</span></div>
+        <div class="field full"><label for="follow">Upload proof that you have followed @sharp_ambassador, @dwdg_ugm, @sharpindonesia, and @atakribjogja</label><input id="follow" name="follow" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple required><span class="hint">JPG, PNG or PDF, up to 4 files, 5 MB each</span></div>
+        <div class="field check full"><input id="confirm" name="confirm" type="checkbox" required><label for="confirm">I confirm that the information provided is accurate and agree to its use for selection purposes.</label></div>
       </fieldset>
 
       <div class="trap" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-      <div><button class="btn" id="submit" type="submit">Kirim pendaftaran</button></div>
+      <div><button class="btn" id="submit" type="submit">Submit application</button></div>
     </form>
   </div>
 </main>
