@@ -66,6 +66,11 @@ nav a{text-decoration:none}
 .hero p{margin:18px 0 22px;font-size:18px;max-width:46ch}
 .when{display:inline-block;font-weight:600;background:#fff;border:3px solid var(--red);border-radius:99px;padding:7px 22px}
 .hero .when{font-size:16px;margin:0 0 22px}
+.countdown{display:flex;gap:10px;margin-bottom:24px}
+.countdown div{width:82px;padding:10px 4px 9px;border-radius:22px;border:3px solid #fff;color:#fff;text-align:center;background:var(--p-red);box-shadow:0 5px 12px #3a101659}
+.countdown div:nth-child(2){background:var(--p-green)}.countdown div:nth-child(3){background:var(--p-blue)}
+.countdown b{display:block;font-size:34px;line-height:1.1}
+.countdown span{font-size:13px;font-weight:600}
 .frame{position:relative;border:8px solid #0000;border-radius:38px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(160deg,#7d2a38,#e81c24) border-box;box-shadow:0 16px 36px #6f25314d}
 .frame>img:first-child{width:100%;height:auto;display:block;border-radius:29px}
 
@@ -138,6 +143,7 @@ footer a:focus-visible{outline-color:#fff;outline-offset:-5px}
 .banner{position:relative;text-align:center;padding:140px 0 64px}
 .banner h1{font-size:clamp(34px,5.9vw,70px);margin-bottom:18px}
 .banner .when{font-size:16px}
+.banner .countdown{justify-content:center;margin:18px 0 0}
 .signup{position:relative;display:grid;grid-template-columns:310px 1fr;gap:36px;align-items:start;padding:12px 0 96px}
 .signup>.art{inset:0 calc(50% - 50vw)}
 .signup aside{position:sticky;top:104px;font-size:15px}
@@ -191,6 +197,8 @@ section{padding:52px 0}
 @media (max-width:560px){
 header .wrap{height:62px;padding:0 10px 0 14px;border-radius:18px}
 header img{height:20px}
+.countdown{gap:8px}
+.countdown div{width:74px}
 .btn.small{padding:8px 14px;font-size:14px}
 fieldset,.four,.network{grid-template-columns:1fr}
 .network{grid-template-areas:"m" "a" "b" "c" "d";padding:22px}
