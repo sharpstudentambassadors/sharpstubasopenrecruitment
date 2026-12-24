@@ -111,7 +111,14 @@
         </div>
         <div class="field full" id="explain" hidden><label for="availabilityNote">Why can't you make these dates?</label><input id="availabilityNote" name="availabilityNote" maxlength="1000"></div>
         <div class="field full"><label for="twibbon">Upload proof that you have posted the twibbon.</label><input id="twibbon" name="twibbon" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required><span class="hint">JPG, PNG or PDF, up to 5 MB</span></div>
-        <div class="field full"><label for="follow">Upload proof that you have followed @sharp_ambassador, @dwdg_ugm, @sharpindonesia, and @atakribjogja</label><input id="follow" name="follow" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple required><span class="hint">JPG, PNG or PDF, up to 4 files, 5 MB each</span></div>
+        <div class="full follow" role="group" aria-labelledby="follow-label">
+          <span class="label full" id="follow-label">Upload proof that you have followed each Instagram account</span>
+          <span class="hint full">One screenshot per account. JPG, PNG or PDF, up to 5 MB each.</span>
+          <div class="field"><label for="follow-sharp_ambassador">@sharp_ambassador</label><input id="follow-sharp_ambassador" name="follow-sharp_ambassador" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>
+          <div class="field"><label for="follow-dwdg_ugm">@dwdg_ugm</label><input id="follow-dwdg_ugm" name="follow-dwdg_ugm" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>
+          <div class="field"><label for="follow-sharpindonesia">@sharpindonesia</label><input id="follow-sharpindonesia" name="follow-sharpindonesia" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>
+          <div class="field"><label for="follow-atakribjogja">@atakribjogja</label><input id="follow-atakribjogja" name="follow-atakribjogja" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>
+        </div>
         <div class="field check full"><input id="confirm" name="confirm" type="checkbox" required><label for="confirm">I confirm that the information provided is accurate and agree to its use for selection purposes.</label></div>
       </fieldset>
 

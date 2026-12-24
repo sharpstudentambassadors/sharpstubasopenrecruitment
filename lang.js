@@ -133,8 +133,8 @@ const PAIRS = [
   ["Why can't you make these dates?", "Kenapa kamu tidak bisa di tanggal itu?"],
   ["Upload proof that you have posted the twibbon.", "Unggah bukti bahwa kamu sudah memposting twibbon."],
   ["JPG, PNG or PDF, up to 5 MB", "JPG, PNG, atau PDF, maksimal 5 MB"],
-  ["Upload proof that you have followed @sharp_ambassador, @dwdg_ugm, @sharpindonesia, and @atakribjogja", "Unggah bukti bahwa kamu sudah follow @sharp_ambassador, @dwdg_ugm, @sharpindonesia, dan @atakribjogja"],
-  ["JPG, PNG or PDF, up to 4 files, 5 MB each", "JPG, PNG, atau PDF, maksimal 4 file, masing-masing 5 MB"],
+  ["Upload proof that you have followed each Instagram account", "Unggah bukti bahwa kamu sudah follow tiap akun Instagram"],
+  ["One screenshot per account. JPG, PNG or PDF, up to 5 MB each.", "Satu screenshot untuk tiap akun. JPG, PNG, atau PDF, masing-masing maksimal 5 MB."],
   ["I confirm that the information provided is accurate and agree to its use for selection purposes.", "Saya menyatakan bahwa informasi yang saya berikan benar dan setuju informasi ini dipakai untuk keperluan seleksi."],
   ["Submit application", "Kirim pendaftaran"],
 
@@ -145,7 +145,6 @@ const PAIRS = [
   ["Please choose a file.", "Pilih file dulu."],
   ["Please upload a file or add a link below.", "Unggah file atau isi link di bawah."],
   ["Please choose up to 1 files.", "Pilih 1 file saja."],
-  ["Please choose up to 4 files.", "Pilih maksimal 4 file."],
   ["This must be a PDF file.", "File harus berformat PDF."],
   ["This must be a PDF, JPG or PNG file.", "File harus berformat PDF, JPG, atau PNG."],
   ["Each file can be up to 5 MB.", "Ukuran tiap file maksimal 5 MB."],

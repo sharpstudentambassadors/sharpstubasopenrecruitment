@@ -9,8 +9,9 @@ const UPLOADS = {
   cv: { max: 1, types: /\.pdf$/i, label: "PDF" },
   portfolio: { max: 1, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
   twibbon: { max: 1, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
-  follow: { max: 4, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
 };
+// Proof of following: one upload per Instagram account, all sent as "follow".
+for (const input of form.querySelectorAll("[name^=follow-]")) UPLOADS[input.name] = UPLOADS.twibbon;
 
 function showStatus(text, bad = false) {
   statusBox.textContent = tr(text);
@@ -89,7 +90,9 @@ async function collect() {
   data.major = `${data.major.trim()}, ${data.enrollmentYear.trim()}`;
   data.files = {};
   for (const name of Object.keys(UPLOADS)) {
-    data.files[name] = await Promise.all([...form[name].files].map(async file => ({ name: file.name, base64: await readBase64(file) })));
+    const [kind, account] = name.split("-");
+    const files = await Promise.all([...form[name].files].map(async file => ({ name: file.name, account, base64: await readBase64(file) })));
+    data.files[kind] = (data.files[kind] || []).concat(files);
   }
   return data;
 }

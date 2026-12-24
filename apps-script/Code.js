@@ -31,6 +31,8 @@ const UPLOADS = {
   twibbon: { heading: "Twibbon Proof", folder: "3. Twibbon Proof", max: 1, types: ["pdf", "jpg", "png"] },
   follow: { heading: "Follow Proof", folder: "4. Follow Proof", max: 4, types: ["pdf", "jpg", "png"] },
 };
+// Proof of following goes into one subfolder per account, inside "4. Follow Proof".
+const ACCOUNTS = ["sharp_ambassador", "dwdg_ugm", "sharpindonesia", "atakribjogja"];
 const MIME = { pdf: "application/pdf", jpg: "image/jpeg", png: "image/png" };
 
 // Run from the editor: prepares the sheet and the upload folders, and asks for permissions.
@@ -44,6 +46,7 @@ function setup() {
   book.setSpreadsheetTimeZone("Asia/Jakarta");
   getColumns(getSheet());
   Object.values(UPLOADS).forEach(rule => getSubfolder(rule.folder));
+  ACCOUNTS.forEach(account => getSubfolder("@" + account, getSubfolder(UPLOADS.follow.folder)));
   console.log("Ready. Now deploy a new version of the web app.");
 }
 
@@ -98,9 +101,11 @@ function register(data) {
     for (const [field, files] of Object.entries(uploads)) {
       const rule = UPLOADS[field];
       links[rule.heading] = files.map((file, i) => {
-        const name = row.fullName.replace(/[\/\\]/g, " ") + " - " + rule.heading + (i ? " " + (i + 1) : "") + "." + file.type;
-        const url = getSubfolder(rule.folder).createFile(Utilities.newBlob(file.bytes, MIME[file.type], name)).getUrl();
-        return { label: files.length > 1 ? "File " + (i + 1) : "Open file", url: url };
+        const account = file.account && "@" + file.account;
+        const name = row.fullName.replace(/[\/\\]/g, " ") + " - " + rule.heading + (account ? " " + account : i ? " " + (i + 1) : "") + "." + file.type;
+        const folder = getSubfolder(rule.folder);
+        const url = (account ? getSubfolder(account, folder) : folder).createFile(Utilities.newBlob(file.bytes, MIME[file.type], name)).getUrl();
+        return { label: account || (files.length > 1 ? "File " + (i + 1) : "Open file"), url: url };
       });
       if (field === "portfolio" && link) links[rule.heading].push({ label: "Open link", url: link });
       values[rule.heading] = links[rule.heading].map(item => item.url).join("\n");
@@ -129,7 +134,7 @@ function readFile(file) {
   if (bytes.length > MAX_FILE) return null;
   const hex = bytes.slice(0, 4).map(b => ("0" + (b & 255).toString(16)).slice(-2)).join("");
   const type = hex === "25504446" ? "pdf" : hex === "89504e47" ? "png" : hex.startsWith("ffd8ff") ? "jpg" : null;
-  return type && { type: type, bytes: bytes };
+  return type && { type: type, bytes: bytes, account: ACCOUNTS.includes(file.account) ? file.account : "" };
 }
 
 // Stops a value such as "=IMPORTXML(...)" or "08123" being read as a formula or number.
@@ -195,8 +200,7 @@ function getFolder() {
 }
 
 // One subfolder per kind of file, created the first time it is needed.
-function getSubfolder(name) {
-  const parent = getFolder();
+function getSubfolder(name, parent = getFolder()) {
   const found = parent.getFoldersByName(name);
   return found.hasNext() ? found.next() : parent.createFolder(name);
 }
