@@ -13,7 +13,7 @@ const UPLOADS = {
 };
 
 function showStatus(text, bad = false) {
-  statusBox.textContent = text;
+  statusBox.textContent = tr(text);
   statusBox.classList.toggle("bad", bad);
   statusBox.hidden = false;
 }
@@ -64,7 +64,7 @@ function check(el) {
     el.closest(".field").append(note);
     el.setAttribute("aria-describedby", note.id);
   }
-  note.textContent = message;
+  note.textContent = tr(message);
   el.setAttribute("aria-invalid", String(!!message));
   return !message;
 }
@@ -103,7 +103,7 @@ async function submitForm(event) {
   }
 
   button.disabled = true;
-  button.textContent = "Submitting…";
+  button.textContent = tr("Submitting…");
   showStatus("Sending your answers and files. This can take up to a minute or two, so please keep this page open.");
   const giveUp = new AbortController();
   const timer = setTimeout(() => giveUp.abort(), SEND_TIMEOUT);
@@ -118,7 +118,7 @@ async function submitForm(event) {
   } catch (error) {
     showStatus(error.userMessage || "We couldn't confirm that your application arrived. Check your connection and submit again. If it then says your email has already been used, we have your application.", true);
     button.disabled = false;
-    button.textContent = "Submit application";
+    button.textContent = tr("Submit application");
   } finally {
     clearTimeout(timer);
   }

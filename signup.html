@@ -11,7 +11,7 @@
 <header>
   <div class="wrap">
     <a href="index.html"><img src="assets/logos.png" alt="SHARP, SHARP AQUOS Student Ambassador, dwdg. Back to home"></a>
-    <nav><a class="btn small ghost" href="index.html">About the program</a></nav>
+    <nav><button class="lang" id="lang" type="button"><span>ID</span><span>EN</span></button><a class="btn small ghost" href="index.html">About <span class="wide">the program</span></a></nav>
   </div>
 </header>
 
@@ -74,7 +74,7 @@
         <div class="field"><label for="whatsapp">WhatsApp Number</label><input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" maxlength="20" required></div>
         <div class="field"><label for="university">University</label><input id="university" name="university" maxlength="160" required></div>
         <div class="field"><label for="major">Major and Year of Enrollment</label><input id="major" name="major" maxlength="160" required></div>
-        <div class="field"><label for="graduation">When do you expect to graduate?</label><select id="graduation" name="graduation" required><option value="">Choose one</option><option>Before July 2027</option><option>July 2027 or later</option></select></div>
+        <div class="field"><label for="graduation">When do you expect to graduate?</label><select id="graduation" name="graduation" required><option value="">Choose one</option><option value="Before July 2027">Before July 2027</option><option value="July 2027 or later">July 2027 or later</option></select></div>
         <div class="field"><label for="residence">Current City or District of Residence</label><input id="residence" name="residence" maxlength="160" required></div>
         <div class="field full"><label for="instagram">Instagram Username</label><input id="instagram" name="instagram" placeholder="@username" autocapitalize="none" maxlength="60" required><span class="hint">Please ensure your account is public.</span></div>
       </fieldset>
@@ -101,9 +101,9 @@
           <span class="label" id="availability-label">Are you available on all of these dates in 2027?</span>
           <span class="hint" id="pickHint" hidden>Tick every date you can't make.</span>
           <ul class="dates" id="availability-dates">
-            <li class="feb"><span class="month">February</span> <label class="date"><b>13</b> Saturday <input name="unavailable" type="checkbox" id="unavailable" value="13 February" aria-label="13 February, can\'t make it" hidden></label> <label class="date"><b>20</b> Saturday <input name="unavailable" type="checkbox" value="20 February" aria-label="20 February, can\'t make it" hidden></label> <label class="date"><b>21</b> Sunday <input name="unavailable" type="checkbox" value="21 February" aria-label="21 February, can\'t make it" hidden></label> <label class="date"><b>27</b> Saturday <input name="unavailable" type="checkbox" value="27 February" aria-label="27 February, can\'t make it" hidden></label></li>
-            <li class="apr"><span class="month">April</span> <label class="date"><b>3</b> Saturday <input name="unavailable" type="checkbox" value="3 April" aria-label="3 April, can\'t make it" hidden></label></li>
-            <li class="may"><span class="month">May</span> <label class="date"><b>22</b> Saturday <input name="unavailable" type="checkbox" value="22 May" aria-label="22 May, can\'t make it" hidden></label></li>
+            <li class="feb"><span class="month">February</span> <label class="date"><b>13</b> Saturday <input name="unavailable" type="checkbox" id="unavailable" value="13 February" aria-label="13 February, can't make it" hidden></label> <label class="date"><b>20</b> Saturday <input name="unavailable" type="checkbox" value="20 February" aria-label="20 February, can't make it" hidden></label> <label class="date"><b>21</b> Sunday <input name="unavailable" type="checkbox" value="21 February" aria-label="21 February, can't make it" hidden></label> <label class="date"><b>27</b> Saturday <input name="unavailable" type="checkbox" value="27 February" aria-label="27 February, can't make it" hidden></label></li>
+            <li class="apr"><span class="month">April</span> <label class="date"><b>3</b> Saturday <input name="unavailable" type="checkbox" value="3 April" aria-label="3 April, can't make it" hidden></label></li>
+            <li class="may"><span class="month">May</span> <label class="date"><b>22</b> Saturday <input name="unavailable" type="checkbox" value="22 May" aria-label="22 May, can't make it" hidden></label></li>
           </ul>
           <div class="option"><input id="availability" name="availability" type="radio" value="Yes, all dates." required><label for="availability">Yes, all dates.</label></div>
           <div class="option"><input id="availabilityNo" name="availability" type="radio" value="No"><label for="availabilityNo">No, with explanation</label></div>
@@ -133,6 +133,7 @@
   <svg hidden><symbol id="ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.4" cy="6.6" r=".7" fill="currentColor"/></symbol></svg>
 </footer>
 <script src="config.js"></script>
+<script src="lang.js"></script>
 <script src="countdown.js"></script>
 <script src="signup.js"></script>
 </body>

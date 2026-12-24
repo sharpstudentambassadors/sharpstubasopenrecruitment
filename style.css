@@ -59,6 +59,9 @@ header .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 header img{height:33px;width:auto;display:block}
 nav{display:flex;gap:24px;align-items:center;font-size:15px;font-weight:600}
 nav a{text-decoration:none}
+.lang{display:flex;padding:3px;border:0;border-radius:99px;background:#eee8ea;font:600 14px Poppins,sans-serif;color:var(--muted);cursor:pointer}
+.lang span{padding:7px 11px;border-radius:99px;line-height:1.3}
+html[lang=id] .lang span:first-child,html[lang=en] .lang span:last-child{background:var(--p-green);color:#fff}
 
 .hero{position:relative}
 .hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:52px;align-items:center;padding:150px 0 84px}
@@ -212,6 +215,10 @@ header img{height:20px}
 .dates .feb{grid-column:1/-1}
 .countdown div{width:74px}
 .btn.small{padding:8px 14px;font-size:14px}
+nav{gap:10px}
+.lang{font-size:13px}
+.lang span{padding:7px 9px}
+.wide{display:none}
 fieldset,.four,.network{grid-template-columns:1fr}
 .network{grid-template-areas:"m" "a" "b" "c" "d";padding:22px}
 .benefits>*{grid-column:1/-1!important}
@@ -222,5 +229,12 @@ fieldset{padding:22px 18px 24px!important}
 .contact{width:100%}
 .contact a{width:100%;justify-content:center}
 .banner{padding:112px 0 44px}
+}
+@media (max-width:380px){
+header .wrap{gap:8px}
+header img{height:15px}
+nav{gap:6px}
+.lang span{padding:7px}
+.btn.small{padding:8px 12px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
