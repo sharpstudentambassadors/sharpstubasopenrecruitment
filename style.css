@@ -96,6 +96,7 @@ html[lang=id] .lang span:first-child,html[lang=en] .lang span:last-child{backgro
 .steps li{counter-increment:s;position:relative;padding:44px 20px 24px;text-align:center}
 .steps li::before{content:counter(s);position:absolute;left:50%;top:-34px;translate:-50% 0;width:62px;height:62px;border-radius:50%;border:5px solid #fff;background:var(--p-red);color:#fff;font-weight:700;font-size:26px;display:grid;place-items:center;box-shadow:0 4px 9px #0004}
 .steps li:nth-child(4n+2)::before{background:var(--p-green)}.steps li:nth-child(4n+3)::before{background:var(--p-blue)}
+.steps img{display:block;width:150px;max-width:100%;height:auto;margin:0 auto 12px;filter:drop-shadow(0 3px 5px #3a101659)}
 .steps b{display:block;font-size:18px;line-height:1.3;margin-bottom:6px}
 .steps span{color:var(--muted);font-size:15px}
 
