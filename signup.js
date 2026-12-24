@@ -28,10 +28,7 @@ function closedReason(now = Date.now()) {
 function fileProblem(el) {
   const rule = UPLOADS[el.name];
   const files = [...el.files];
-  if (!files.length) {
-    if (el.name !== "portfolio") return "Please choose a file.";
-    return form.portfolioLink.value.trim() ? "" : "Please upload a file or add a link below.";
-  }
+  if (!files.length) return el.required ? "Please choose a file." : "";
   if (files.length > rule.max) return `Please choose up to ${rule.max} files.`;
   if (files.some(file => !rule.types.test(file.name))) return `This must be a ${rule.label} file.`;
   return files.some(file => file.size > MAX_FILE) ? "Each file can be up to 5 MB." : "";
@@ -160,7 +157,6 @@ form.addEventListener("input", ({ target }) => {
   }
   if (target.name === "unavailable") return dateBoxes[0].hasAttribute("aria-invalid") && check(dateBoxes[0]);
   if (target.closest(".field") && (target.type === "file" || target.tagName === "SELECT" || target.hasAttribute("aria-invalid"))) check(target);
-  if (target.name === "portfolioLink" && form.portfolio.hasAttribute("aria-invalid")) check(form.portfolio);
 });
 toggleExplanation();
 refreshClosed();

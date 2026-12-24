@@ -79,7 +79,7 @@ function register(data) {
   const uploads = {};
   for (const [field, rule] of Object.entries(UPLOADS)) {
     const files = ((data.files && data.files[field]) || []).map(readFile);
-    const missing = !files.length && !(field === "portfolio" && link);
+    const missing = !files.length && field !== "portfolio"; // the portfolio is optional
     if (missing || files.length > rule.max || files.some(file => !file || !rule.types.includes(file.type))) {
       return fail("Please check your files: " + rule.heading + ".");
     }
@@ -171,6 +171,7 @@ function getColumns(sheet) {
 function showLinks(sheet, rowNumber, columns, links) {
   try {
     for (const [heading, items] of Object.entries(links)) {
+      if (!items.length) continue;
       const text = SpreadsheetApp.newRichTextValue().setText(items.map(item => item.label).join(" · "));
       let start = 0;
       for (const item of items) {
