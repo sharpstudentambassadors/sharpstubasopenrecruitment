@@ -2,37 +2,38 @@
 // uploads in a private Drive folder. Setup steps are in README.md.
 const OPENS = "2027-01-01T00:00:00+07:00";
 const CLOSES = "2027-01-19T00:00:00+07:00";
-const SHEET_NAME = "Pendaftar";
+const SHEET_NAME = "Applicants";
+const HEADER_ROW = 2; // row 1 holds the group titles
 const UPLOAD_FOLDER = "Berkas Pendaftar SHARP StuBas 2027";
 const MAX_FILE = 5 * 1024 * 1024;
 const MAX_TEXT = 5000;
-// Form field -> column heading. Email must stay second: the duplicate check reads that column.
+// Form field -> column heading. Columns are found by heading, so they can be moved but not renamed.
 const FIELDS = {
   fullName: "Full Name",
-  email: "Email Address",
-  whatsapp: "WhatsApp Number",
+  email: "Email",
+  whatsapp: "WhatsApp",
   university: "University",
-  major: "Major and Year of Enrollment",
-  graduation: "When do you expect to graduate?",
-  residence: "Current City or District of Residence",
-  instagram: "Instagram Username",
-  motivation: "Why do you want to become a SHARP Student Ambassador, and what do you hope to achieve in this role? What can you contribute to the program?",
-  experience: "Describe your most meaningful experience in an organization, committee, or other activity. What was your role, what challenges did you face, and what results did you achieve?",
-  strategy: "Imagine your friends associate SHARP with home electronics and show little interest in its smartphones. What strategy would you use to capture their interest? Explain your concrete steps.",
-  teamwork: "Tell us about a time you had to collaborate or resolve a conflict within a team. How did you handle it, and what did you learn?",
-  ideal: "What makes an ideal ambassador? What are your strengths and weaknesses, and how will you make the most of your role throughout the program?",
-  availability: "Are you available on these dates? 13, 20 (online), 21, and 27 February; 3 April (tentative); and 22 May 2027",
+  major: "Major and Year",
+  graduation: "Graduation",
+  residence: "Residence",
+  instagram: "Instagram",
+  availability: "Dates Available",
+  motivation: "Motivation",
+  experience: "Experience",
+  strategy: "Strategy",
+  teamwork: "Teamwork",
+  ideal: "Ideal Ambassador",
 };
-// Upload field -> column heading, how many files are allowed, and which types.
+// Upload field -> column heading, Drive subfolder, how many files are allowed, and which types.
 const UPLOADS = {
-  cv: { heading: "Curriculum Vitae", max: 1, types: ["pdf"] },
-  portfolio: { heading: "Portfolio", max: 1, types: ["pdf", "jpg", "png"] },
-  twibbon: { heading: "Proof of twibbon", max: 1, types: ["pdf", "jpg", "png"] },
-  follow: { heading: "Proof of follow", max: 4, types: ["pdf", "jpg", "png"] },
+  cv: { heading: "CV", folder: "1. CV", max: 1, types: ["pdf"] },
+  portfolio: { heading: "Portfolio", folder: "2. Portfolio", max: 1, types: ["pdf", "jpg", "png"] },
+  twibbon: { heading: "Twibbon Proof", folder: "3. Twibbon Proof", max: 1, types: ["pdf", "jpg", "png"] },
+  follow: { heading: "Follow Proof", folder: "4. Follow Proof", max: 4, types: ["pdf", "jpg", "png"] },
 };
 const MIME = { pdf: "application/pdf", jpg: "image/jpeg", png: "image/png" };
 
-// Run once from the editor: prepares the sheet and the uploads folder, and asks for permissions.
+// Run from the editor: prepares the sheet and the upload folders, and asks for permissions.
 // It stops if applicants' data would be open to anyone with the link.
 function setup() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
@@ -41,9 +42,9 @@ function setup() {
     throw new Error("Not set up yet: set General access to Restricted on both the Drive folder and this Sheet, then run setup again.");
   }
   book.setSpreadsheetTimeZone("Asia/Jakarta");
-  getSheet();
-  getFolder();
-  console.log("Ready. Now deploy this script as a web app.");
+  getColumns(getSheet());
+  Object.values(UPLOADS).forEach(rule => getSubfolder(rule.folder));
+  console.log("Ready. Now deploy a new version of the web app.");
 }
 
 function doPost(e) {
@@ -86,19 +87,29 @@ function register(data) {
   lock.waitLock(20000);
   try {
     const sheet = getSheet();
-    const last = sheet.getLastRow();
-    const emails = last > 1 ? sheet.getRange(2, 3, last - 1, 1).getValues().flat() : [];
-    if (emails.includes(row.email)) return fail("This email address has already been used to apply.");
-    const folder = getFolder();
-    const links = Object.entries(uploads).map(([field, files]) => {
-      const urls = files.map((file, i) => {
-        const name = row.fullName.replace(/[\/\\]/g, " ") + " - " + UPLOADS[field].heading + (i ? " " + (i + 1) : "") + "." + file.type;
-        return folder.createFile(Utilities.newBlob(file.bytes, MIME[file.type], name)).getUrl();
+    const columns = getColumns(sheet);
+    const count = sheet.getLastRow() - HEADER_ROW;
+    const emails = count > 0 ? sheet.getRange(HEADER_ROW + 1, columns[FIELDS.email], count, 1).getValues().flat() : [];
+    if (emails.some(email => String(email).toLowerCase() === row.email)) return fail("This email address has already been used to apply.");
+
+    const values = { Status: "New", Applied: now };
+    for (const [field, heading] of Object.entries(FIELDS)) values[heading] = asText(row[field]);
+    const links = {};
+    for (const [field, files] of Object.entries(uploads)) {
+      const rule = UPLOADS[field];
+      links[rule.heading] = files.map((file, i) => {
+        const name = row.fullName.replace(/[\/\\]/g, " ") + " - " + rule.heading + (i ? " " + (i + 1) : "") + "." + file.type;
+        const url = getSubfolder(rule.folder).createFile(Utilities.newBlob(file.bytes, MIME[file.type], name)).getUrl();
+        return { label: files.length > 1 ? "File " + (i + 1) : "Open file", url: url };
       });
-      if (field === "portfolio" && link) urls.push(link);
-      return urls.join("\n");
-    });
-    sheet.appendRow([now].concat(Object.keys(FIELDS).map(field => asText(row[field])), links));
+      if (field === "portfolio" && link) links[rule.heading].push({ label: "Open link", url: link });
+      values[rule.heading] = links[rule.heading].map(item => item.url).join("\n");
+    }
+    const headings = Object.keys(columns).sort((a, b) => columns[a] - columns[b]);
+    const cells = Array(columns[headings[headings.length - 1]]).fill("");
+    headings.forEach(heading => { if (heading in values) cells[columns[heading] - 1] = values[heading]; });
+    sheet.appendRow(cells);
+    showLinks(sheet, sheet.getLastRow(), columns, links);
     SpreadsheetApp.flush();
   } finally {
     lock.releaseLock();
@@ -128,14 +139,39 @@ function asText(value) {
 
 function getSheet() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = book.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    const first = book.getSheets()[0];
-    sheet = first.getLastRow() === 0 ? first.setName(SHEET_NAME) : book.insertSheet(SHEET_NAME);
-    sheet.appendRow(["Timestamp"].concat(Object.values(FIELDS), Object.values(UPLOADS).map(rule => rule.heading)));
-    sheet.setFrozenRows(1);
+  return book.getSheetByName(SHEET_NAME) || book.insertSheet(SHEET_NAME);
+}
+
+// Heading -> column number. Adds any heading that is missing, so no answer is ever dropped.
+function getColumns(sheet) {
+  const width = sheet.getLastColumn();
+  const headings = width ? sheet.getRange(HEADER_ROW, 1, 1, width).getValues()[0] : [];
+  const needed = ["Status", "Applied"].concat(Object.values(FIELDS), Object.values(UPLOADS).map(rule => rule.heading));
+  for (const heading of needed) {
+    if (headings.includes(heading)) continue;
+    headings.push(heading);
+    sheet.getRange(HEADER_ROW, headings.length).setValue(heading);
   }
-  return sheet;
+  const columns = {};
+  headings.forEach((heading, i) => { if (heading) columns[heading] = i + 1; });
+  return columns;
+}
+
+// Turns long file addresses into short links. If this fails, the plain addresses stay in the row.
+function showLinks(sheet, rowNumber, columns, links) {
+  try {
+    for (const [heading, items] of Object.entries(links)) {
+      const text = SpreadsheetApp.newRichTextValue().setText(items.map(item => item.label).join(" · "));
+      let start = 0;
+      for (const item of items) {
+        text.setLinkUrl(start, start + item.label.length, item.url);
+        start += item.label.length + 3;
+      }
+      sheet.getRange(rowNumber, columns[heading]).setRichTextValue(text.build());
+    }
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 // The Drive folder this Sheet is in.
@@ -151,6 +187,13 @@ function getFolder() {
   const folder = getHome().createFolder(UPLOAD_FOLDER);
   props.setProperty("FOLDER_ID", folder.getId());
   return folder;
+}
+
+// One subfolder per kind of file, created the first time it is needed.
+function getSubfolder(name) {
+  const parent = getFolder();
+  const found = parent.getFoldersByName(name);
+  return found.hasNext() ? found.next() : parent.createFolder(name);
 }
 
 function reply(result) {
