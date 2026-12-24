@@ -4,7 +4,7 @@ Open recruitment site for SHARP AQUOS Student Ambassador 2027. Plain HTML, CSS a
 
 - `index.html`: landing page
 - `signup.html`, `signup.js`: sign-up form
-- `config.js`: form endpoint and opening dates
+- `config.js`: form endpoint and closing date
 - `apps-script/Code.js`: saves sign-ups to Google Sheets and uploaded files to Google Drive
 
 ## Turn on the form
@@ -16,7 +16,9 @@ The form stays closed until `ENDPOINT` in `config.js` is set.
 3. Select `setup`, click Run, and approve the permissions. It creates an uploads folder next to the Sheet with one subfolder per kind of file, adds any missing column headings to the `Applicants` tab (row 2), and stops if the folder or Sheet is open to anyone with the link.
 4. Click Deploy > New deployment > Web app. Set "Execute as" to **Me** and "Who has access" to **Anyone**.
 5. Copy the URL ending in `/exec` into `ENDPOINT` in `config.js`.
-6. To test before 1 January, set `OPENS` in the Apps Script to an earlier date, deploy a new version, then open `signup.html?test` and send one application. The normal page stays closed until `OPENS` in `config.js`.
+6. Send one test application from the sign-up page, check the row and files, then delete them.
+
+The form closes by itself at `CLOSES`. To change it, edit it in both `config.js` and `Code.js`, and deploy a new version of the script.
 
 After editing `Code.js`, use Deploy > Manage deployments > Edit > New version so the URL stays the same.
 

@@ -1,7 +1,6 @@
 // Receives sign-ups from signup.html: one row per applicant in this Sheet,
 // uploads in a private Drive folder. Setup steps are in README.md.
-const OPENS = "2027-01-01T00:00:00+07:00";
-const CLOSES = "2027-01-19T00:00:00+07:00";
+const CLOSES = "2027-01-19T00:00:00+07:00"; // end of 18 January, WIB
 const SHEET_NAME = "Applicants";
 const HEADER_ROW = 2; // row 1 holds the group titles
 const UPLOAD_FOLDER = "Berkas Pendaftar SHARP StuBas 2027";
@@ -58,7 +57,7 @@ function doPost(e) {
 
 function register(data) {
   const now = new Date();
-  if (now < new Date(OPENS) || now >= new Date(CLOSES)) return fail("Applications are not open right now.");
+  if (now >= new Date(CLOSES)) return fail("Applications are now closed. Thank you for your interest!");
   if (data.website) return { ok: true }; // hidden field: only bots fill it in
 
   const row = {};
