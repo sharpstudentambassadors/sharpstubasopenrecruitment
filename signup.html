@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar · SHARP AQUOS Student Ambassador 2027</title>
+<meta name="description" content="Formulir pendaftaran SHARP AQUOS Student Ambassador 2027. Dibuka 1–18 Januari 2027.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="index.html"><img src="assets/logos.png" alt="SHARP, SHARP AQUOS Student Ambassador, dwdg. Kembali ke beranda"></a>
+    <nav><a class="btn small ghost" href="index.html">Tentang program</a></nav>
+  </div>
+</header>
+
+<main class="wrap signup">
+  <aside>
+    <h1>Daftar jadi <span class="blue">ambassador</span></h1>
+    <p>Siapkan CV terbaru dalam format PDF, maksimal 5 MB. Kalau lolos seleksi berkas, detail Self-Interview dikirim lewat email.</p>
+    <p><strong>Pendaftaran 1–18 Januari 2027</strong></p>
+  </aside>
+
+  <div>
+    <p class="notice" id="status" role="status" tabindex="-1" hidden></p>
+    <form id="form" novalidate>
+      <fieldset>
+        <legend>Data diri</legend>
+        <div class="field full"><label for="name">Nama lengkap</label><input id="name" name="name" autocomplete="name" maxlength="120" required></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="160" required></div>
+        <div class="field"><label for="whatsapp">Nomor WhatsApp</label><input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" maxlength="20" required></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Kampus</legend>
+        <div class="field full"><label for="university">Perguruan tinggi di D.I. Yogyakarta</label><input id="university" name="university" maxlength="120" required></div>
+        <div class="field"><label for="major">Program studi</label><input id="major" name="major" maxlength="120" required></div>
+        <div class="field"><label for="degree">Jenjang</label><select id="degree" name="degree" required><option value="">Pilih jenjang</option><option>D3</option><option>D4</option><option>S1</option></select></div>
+        <div class="field"><label for="semester">Semester saat ini</label><input id="semester" name="semester" type="number" inputmode="numeric" min="1" max="14" required></div>
+        <div class="field"><label for="graduation">Perkiraan lulus</label><select id="graduation" name="graduation" required><option value="">Pilih waktu</option><option value="before">Sebelum Juli 2027</option><option value="after">Juli 2027 atau setelahnya</option></select></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Media sosial</legend>
+        <div class="field"><label for="instagram">Username Instagram</label><input id="instagram" name="instagram" placeholder="@username" autocapitalize="none" maxlength="60" required></div>
+        <div class="field"><label for="tiktok">Username TikTok (opsional)</label><input id="tiktok" name="tiktok" placeholder="@username" autocapitalize="none" maxlength="60"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Motivasi dan CV</legend>
+        <div class="field full"><label for="motivation">Kenapa kamu ingin bergabung?</label><textarea id="motivation" name="motivation" maxlength="1500" required></textarea><span class="hint">Maksimal 1.500 karakter</span></div>
+        <div class="field full"><label for="cv">CV terbaru</label><input id="cv" name="cv" type="file" accept="application/pdf,.pdf" required><span class="hint">PDF, maksimal 5 MB</span></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Persetujuan</legend>
+        <div class="field check full"><input id="commit" name="commit" type="checkbox" required><label for="commit">Aku mahasiswa aktif dan bersedia mengikuti seluruh rangkaian program Februari–Mei 2027, dengan akun media sosial yang publik.</label></div>
+        <div class="field check full"><input id="consent" name="consent" type="checkbox" required><label for="consent">Aku setuju data dan CV-ku digunakan panitia SHARP Student Ambassador untuk proses seleksi.</label></div>
+      </fieldset>
+
+      <div class="trap" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+      <div><button class="btn" id="submit" type="submit">Kirim pendaftaran</button></div>
+    </form>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>SHARP AQUOS Student Ambassador 2027</span>
+    <a href="https://www.instagram.com/sharp_ambassador/">@sharp_ambassador</a>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="signup.js"></script>
+</body>
+</html>
