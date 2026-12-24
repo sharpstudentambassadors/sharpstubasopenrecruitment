@@ -3,6 +3,7 @@ const button = document.getElementById("submit");
 const statusBox = document.getElementById("status");
 const MAX_FILE = 5 * 1024 * 1024;
 const MAX_TOTAL = 25 * 1024 * 1024; // keeps the request under Apps Script's 50 MB limit
+const SEND_TIMEOUT = 3 * 60 * 1000;
 const UPLOADS = {
   cv: { max: 1, types: /\.pdf$/i, label: "PDF" },
   portfolio: { max: 1, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
@@ -96,19 +97,23 @@ async function submitForm(event) {
 
   button.disabled = true;
   button.textContent = "Submitting…";
-  statusBox.hidden = true;
+  showStatus("Sending your answers and files. This can take up to a minute or two, so please keep this page open.");
+  const giveUp = new AbortController();
+  const timer = setTimeout(() => giveUp.abort(), SEND_TIMEOUT);
   try {
     // A plain string body avoids a CORS preflight, which Apps Script can't answer.
-    const response = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(await collect()) });
+    const response = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(await collect()), signal: giveUp.signal });
     const result = await response.json();
     if (!result.ok) throw Object.assign(new Error(), { userMessage: result.error });
     form.hidden = true;
     document.getElementById("letter").hidden = true;
     showStatus("We've received your application! Please check your email regularly for the next stage.");
   } catch (error) {
-    showStatus(error.userMessage || "Your application wasn't sent. Check your connection and try again. Your answers are still on this page.", true);
+    showStatus(error.userMessage || "We couldn't confirm that your application arrived. Check your connection and submit again. If it then says your email has already been used, we have your application.", true);
     button.disabled = false;
     button.textContent = "Submit application";
+  } finally {
+    clearTimeout(timer);
   }
   statusBox.focus();
 }
