@@ -11,14 +11,16 @@ Open recruitment site for SHARP AQUOS Student Ambassador 2027. Plain HTML, CSS a
 
 The form stays closed until `ENDPOINT` in `config.js` is set.
 
-1. Signed in to the Google account that should own the applicant data, create a new Google Sheet. Keep it private: it will hold personal data.
-2. Open Extensions > Apps Script, paste in `apps-script/Code.js`, and save.
-3. Select `setup`, click Run, and approve the permissions.
+1. Signed in to the Google account that should own the applicant data, put a Google Sheet in the Drive folder you want to use. Set General access to **Restricted** on both, and share them only with the people who review applicants.
+2. In the Sheet, open Extensions > Apps Script, replace everything there with `apps-script/Code.js`, and save.
+3. Select `setup`, click Run, and approve the permissions. It adds the column headings and an uploads folder next to the Sheet, and stops if the folder or Sheet is open to anyone with the link.
 4. Click Deploy > New deployment > Web app. Set "Execute as" to **Me** and "Who has access" to **Anyone**.
 5. Copy the URL ending in `/exec` into `ENDPOINT` in `config.js`.
 6. To test before 1 January, set `OPENS` to an earlier date in both `config.js` and `Code.js`, redeploy, send one sign-up, then change it back.
 
 After editing `Code.js`, use Deploy > Manage deployments > Edit > New version so the URL stays the same.
+
+Never put the Sheet or folder link in this repo: it is public.
 
 ## Publish
 

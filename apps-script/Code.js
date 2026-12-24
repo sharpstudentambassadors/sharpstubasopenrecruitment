@@ -32,10 +32,18 @@ const UPLOADS = {
 };
 const MIME = { pdf: "application/pdf", jpg: "image/jpeg", png: "image/png" };
 
-// Run once from the editor: creates the sheet and folder, and asks for permissions.
+// Run once from the editor: prepares the sheet and the uploads folder, and asks for permissions.
+// It stops if applicants' data would be open to anyone with the link.
 function setup() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const isOpen = item => item.getSharingAccess() !== DriveApp.Access.PRIVATE;
+  if (isOpen(getHome()) || isOpen(DriveApp.getFileById(book.getId()))) {
+    throw new Error("Not set up yet: set General access to Restricted on both the Drive folder and this Sheet, then run setup again.");
+  }
+  book.setSpreadsheetTimeZone("Asia/Jakarta");
   getSheet();
   getFolder();
+  console.log("Ready. Now deploy this script as a web app.");
 }
 
 function doPost(e) {
@@ -122,18 +130,25 @@ function getSheet() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = book.getSheetByName(SHEET_NAME);
   if (!sheet) {
-    sheet = book.insertSheet(SHEET_NAME);
+    const first = book.getSheets()[0];
+    sheet = first.getLastRow() === 0 ? first.setName(SHEET_NAME) : book.insertSheet(SHEET_NAME);
     sheet.appendRow(["Timestamp"].concat(Object.values(FIELDS), Object.values(UPLOADS).map(rule => rule.heading)));
     sheet.setFrozenRows(1);
   }
   return sheet;
 }
 
+// The Drive folder this Sheet is in.
+function getHome() {
+  return DriveApp.getFileById(SpreadsheetApp.getActiveSpreadsheet().getId()).getParents().next();
+}
+
+// The uploads folder, created next to the Sheet.
 function getFolder() {
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty("FOLDER_ID");
   if (id) return DriveApp.getFolderById(id);
-  const folder = DriveApp.createFolder(UPLOAD_FOLDER);
+  const folder = getHome().createFolder(UPLOAD_FOLDER);
   props.setProperty("FOLDER_ID", folder.getId());
   return folder;
 }
