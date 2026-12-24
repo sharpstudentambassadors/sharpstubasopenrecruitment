@@ -1,6 +1,7 @@
 const form = document.getElementById("form");
 const button = document.getElementById("submit");
 const statusBox = document.getElementById("status");
+const dateBoxes = [...form.querySelectorAll("[name=unavailable]")];
 const MAX_FILE = 5 * 1024 * 1024;
 const MAX_TOTAL = 25 * 1024 * 1024; // keeps the request under Apps Script's 50 MB limit
 const SEND_TIMEOUT = 3 * 60 * 1000;
@@ -35,7 +36,12 @@ function fileProblem(el) {
   return files.some(file => file.size > MAX_FILE) ? "Each file can be up to 5 MB." : "";
 }
 
+function cantMake() {
+  return dateBoxes.filter(box => box.checked).map(box => box.value);
+}
+
 function problemWith(el) {
+  if (el.name === "unavailable") return form.availability.value !== "No" || cantMake().length ? "" : "Please tick the dates you can't make.";
   if (el.type === "checkbox") return el.checked ? "" : "Please tick this to continue.";
   if (el.type === "radio") return form.availability.value ? "" : "Please choose an answer.";
   if (el.type === "file") return fileProblem(el);
@@ -74,8 +80,9 @@ function readBase64(file) {
 
 async function collect() {
   const data = Object.fromEntries([...new FormData(form)].filter(([, value]) => typeof value === "string"));
-  if (data.availability === "No") data.availability = "No: " + data.availabilityNote.trim();
+  if (data.availability === "No") data.availability = `No: ${cantMake().join(", ")}. Reason: ${data.availabilityNote.trim()}`;
   delete data.availabilityNote;
+  delete data.unavailable;
   data.files = {};
   for (const name of Object.keys(UPLOADS)) {
     data.files[name] = await Promise.all([...form[name].files].map(async file => ({ name: file.name, base64: await readBase64(file) })));
@@ -86,7 +93,7 @@ async function collect() {
 async function submitForm(event) {
   event.preventDefault();
   if (closedReason()) return refreshClosed();
-  const fields = [...form.querySelectorAll(".field input, .field select, .field textarea")].filter(el => el.id !== "availabilityNo");
+  const fields = [...form.querySelectorAll(".field input, .field select, .field textarea")].filter(el => el.id !== "availabilityNo" && !dateBoxes.slice(1).includes(el));
   const wrong = fields.filter(el => !check(el));
   if (wrong.length) return wrong[0].focus();
   const total = Object.keys(UPLOADS).flatMap(name => [...form[name].files]).reduce((sum, file) => sum + file.size, 0);
@@ -127,6 +134,12 @@ function refreshClosed() {
 function toggleExplanation() {
   const needed = form.availability.value === "No";
   document.getElementById("explain").hidden = !needed;
+  document.getElementById("pickHint").hidden = !needed;
+  for (const box of dateBoxes) {
+    box.hidden = !needed;
+    if (!needed) box.checked = false;
+  }
+  if (!needed && dateBoxes[0].hasAttribute("aria-invalid")) check(dateBoxes[0]);
   form.availabilityNote.required = needed;
   if (!needed) form.availabilityNote.value = "";
 }
@@ -138,6 +151,7 @@ form.addEventListener("input", ({ target }) => {
     toggleExplanation();
     return check(document.getElementById("availability"));
   }
+  if (target.name === "unavailable") return dateBoxes[0].hasAttribute("aria-invalid") && check(dateBoxes[0]);
   if (target.closest(".field") && (target.type === "file" || target.tagName === "SELECT" || target.hasAttribute("aria-invalid"))) check(target);
   if (target.name === "portfolioLink" && form.portfolio.hasAttribute("aria-invalid")) check(form.portfolio);
 });
