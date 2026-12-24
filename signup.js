@@ -16,9 +16,12 @@ function showStatus(text, bad = false) {
   statusBox.hidden = false;
 }
 
+// signup.html?test opens the form early for a trial run. Code.js still applies its own OPENS date.
+const TESTING = new URLSearchParams(location.search).has("test");
+
 function closedReason(now = Date.now()) {
   if (now >= Date.parse(CLOSES)) return "Applications are now closed. Thank you for your interest!";
-  if (now < Date.parse(OPENS)) return "Applications open on 1 January 2027. You can read through the questions now.";
+  if (now < Date.parse(OPENS) && !TESTING) return "Applications open on 1 January 2027. You can read through the questions now.";
   if (!ENDPOINT) return "This form isn't active yet. Follow @sharp_ambassador for updates.";
   return "";
 }
