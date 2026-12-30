@@ -26,7 +26,9 @@ After editing `Code.js`, use Deploy > Manage deployments > Edit > New version so
 
 ### Automatic email
 
-Applicants get a "we received your application" email about 24 hours after they apply. The text is in `EMAIL_TEXT` in `Code.js`.
+Applicants get an email about 24 hours after they apply, unless their status is Rejected or Waitlist. Nothing is sent before `EMAIL_START` in `Code.js`.
+
+The text is not in this public repo. It is in a second file in Apps Script that defines `EMAIL_SUBJECT` and `EMAIL_TEXT` (`[Name]` becomes the applicant's name, `*text*` becomes bold).
 
 1. Signed in as the account that owns the Sheet (emails are sent from it), save the latest `Code.js` in Apps Script. No new deployment is needed.
 2. Run `sendTestEmail` to get the email yourself, then `startEmails` to switch it on. `stopEmails` switches it off.
