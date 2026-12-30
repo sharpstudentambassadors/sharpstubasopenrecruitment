@@ -24,6 +24,15 @@ The form closes by itself at `CLOSES`. To change it, edit it in both `config.js`
 
 After editing `Code.js`, use Deploy > Manage deployments > Edit > New version so the URL stays the same.
 
+### Automatic email
+
+Applicants get a "we received your application" email about 24 hours after they apply. The text is in `EMAIL_TEXT` in `Code.js`.
+
+1. Signed in as the account that owns the Sheet (emails are sent from it), save the latest `Code.js` in Apps Script. No new deployment is needed.
+2. Run `sendTestEmail` to get the email yourself, then `startEmails` to switch it on. `stopEmails` switches it off.
+
+The `Email Sent` column shows when each email went out, or why it failed. Clear a cell to send again. A free Google account can email 100 people a day; the rest go out the next day.
+
 Never put the Sheet or folder link in this repo: it is public.
 
 ## Publish

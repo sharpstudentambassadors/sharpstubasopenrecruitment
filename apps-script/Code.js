@@ -33,6 +33,19 @@ const UPLOADS = {
 };
 // Proof of following goes into one subfolder per account, inside "4. Follow Proof".
 const ACCOUNTS = ["sharp_ambassador", "dwdg_ugm", "sharpindonesia", "atakribjogja"];
+// The "we received your application" email, sent this many hours after someone applies.
+const EMAIL_AFTER_HOURS = 24;
+const EMAIL_HEADING = "Email Sent"; // column with the time it was sent; clear a cell to send again
+const EMAIL_SENDER = "SHARP Student Ambassador";
+const EMAIL_SUBJECT = "Pendaftaranmu sudah kami terima | SHARP Student Ambassador 2027";
+const EMAIL_TEXT = [
+  "Terima kasih sudah mendaftar SHARP AQUOS Student Ambassador 2027! Formulir dan berkasmu sudah kami terima.",
+  "Tim kami akan menyeleksi semua pendaftaran. Email ini adalah konfirmasi bahwa pendaftaranmu sudah masuk, bukan pengumuman hasil seleksi.",
+  "Jadwal selanjutnya:\n• Self-Interview: 20–24 Januari 2027, untuk yang lolos seleksi berkas\n• Final Announcement: 6 Februari 2027",
+  "Cek emailmu secara rutin, termasuk folder Spam dan Promosi, dan ikuti Instagram @sharp_ambassador untuk info terbaru.",
+  "Kalau ada pertanyaan, balas saja email ini.",
+  "Salam,\nTim SHARP Student Ambassador\nSHARPer Minds, Think Beyond The Line",
+];
 const MIME = { pdf: "application/pdf", jpg: "image/jpeg", png: "image/png" };
 
 // Run from the editor: prepares the sheet and the upload folders, and asks for permissions.
@@ -48,6 +61,85 @@ function setup() {
   Object.values(UPLOADS).forEach(rule => getSubfolder(rule.folder));
   ACCOUNTS.forEach(account => getSubfolder("@" + account, getSubfolder(UPLOADS.follow.folder)));
   console.log("Ready. Now deploy a new version of the web app.");
+}
+
+// Run once from the editor to switch the automatic email on. Safe to run again.
+function startEmails() {
+  const me = Session.getEffectiveUser().getEmail();
+  const owner = DriveApp.getFileById(SpreadsheetApp.getActiveSpreadsheet().getId()).getOwner().getEmail();
+  if (me !== owner) throw new Error("Emails would be sent from " + me + ". Sign in as " + owner + " and run this again.");
+  getColumns(getSheet());
+  stopEmails();
+  ScriptApp.newTrigger("sendEmails").timeBased().everyHours(1).create();
+  console.log("On. Emails will be sent from " + me + ".");
+}
+
+// Run from the editor to switch the automatic email off.
+function stopEmails() {
+  ScriptApp.getProjectTriggers()
+    .filter(trigger => trigger.getHandlerFunction() === "sendEmails")
+    .forEach(trigger => ScriptApp.deleteTrigger(trigger));
+}
+
+// Run from the editor to send yourself the email exactly as applicants get it.
+function sendTestEmail() {
+  const me = Session.getEffectiveUser().getEmail();
+  sendEmail(me, "Nama Pendaftar");
+  console.log("Test email sent to " + me + ".");
+}
+
+// Runs every hour: emails everyone who applied more than EMAIL_AFTER_HOURS ago and has no email yet.
+function sendEmails() {
+  const lock = LockService.getDocumentLock(); // not the script lock, so new applications never wait for this
+  if (!lock.tryLock(1000)) return;
+  try {
+    const started = Date.now();
+    const sheet = getSheet();
+    const columns = getColumns(sheet);
+    const readRows = () => {
+      const count = sheet.getLastRow() - HEADER_ROW;
+      return count > 0 ? sheet.getRange(HEADER_ROW + 1, 1, count, sheet.getLastColumn()).getValues() : [];
+    };
+    const get = (row, heading) => row[columns[heading] - 1];
+    const isDue = row => get(row, "Applied") instanceof Date && get(row, FIELDS.email) && !get(row, EMAIL_HEADING)
+      && started - get(row, "Applied").getTime() >= EMAIL_AFTER_HOURS * 3600000;
+
+    let left = MailApp.getRemainingDailyQuota(); // whoever does not fit today is emailed tomorrow
+    for (const address of readRows().filter(isDue).map(row => get(row, FIELDS.email))) {
+      if (left-- <= 0 || Date.now() - started > 4 * 60000) break;
+      // Find the row again: someone may have sorted or edited the sheet in the meantime.
+      const rows = readRows();
+      const index = rows.findIndex(row => get(row, FIELDS.email) === address && isDue(row));
+      if (index < 0) continue;
+      const cell = sheet.getRange(HEADER_ROW + 1 + index, columns[EMAIL_HEADING]);
+      cell.setValue(new Date()); // marked first, so nobody can get it twice
+      SpreadsheetApp.flush();
+      try {
+        sendEmail(address, String(get(rows[index], FIELDS.fullName)));
+      } catch (error) {
+        console.error(error);
+        cell.setValue("Failed: " + error.message);
+      }
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function sendEmail(address, fullName) {
+  // Anyone can type anything as a name, so keep web addresses from turning into links in our email.
+  const name = fullName.replace(/[^\p{L}\p{M}\s.,'’-]/gu, " ").replace(/\.(?=\S)/g, ". ").replace(/\s+/g, " ").trim().slice(0, 60);
+  const parts = ["Halo" + (name ? " " + name : "") + ","].concat(EMAIL_TEXT);
+  const html = parts.map(part => '<p style="margin:0 0 16px">' + part.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>") + "</p>").join("");
+  MailApp.sendEmail({
+    to: address,
+    name: EMAIL_SENDER,
+    subject: EMAIL_SUBJECT,
+    body: parts.join("\n\n"),
+    htmlBody: '<div style="max-width:560px;margin:0 auto;font:16px/1.6 Arial,sans-serif;color:#222">'
+      + '<div style="background:#9c2f3d;color:#fff;font-weight:bold;font-size:20px;padding:20px 24px;border-radius:14px 14px 0 0">SHARP AQUOS Student Ambassador 2027</div>'
+      + '<div style="border:1px solid #ddd;border-top:0;border-radius:0 0 14px 14px;padding:24px 24px 8px">' + html + "</div></div>",
+  });
 }
 
 function doPost(e) {
@@ -156,7 +248,7 @@ function getColumns(sheet) {
     headings[old] = "Major";
     sheet.getRange(HEADER_ROW, old + 1).setValue("Major");
   }
-  const needed = ["Status", "Applied"].concat(Object.values(FIELDS), Object.values(UPLOADS).map(rule => rule.heading));
+  const needed = ["Status", "Applied"].concat(Object.values(FIELDS), Object.values(UPLOADS).map(rule => rule.heading), EMAIL_HEADING);
   for (const heading of needed) {
     if (headings.includes(heading)) continue;
     headings.push(heading);
