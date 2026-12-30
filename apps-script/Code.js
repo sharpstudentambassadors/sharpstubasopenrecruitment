@@ -133,7 +133,7 @@ function checkEmailText() {
 function sendEmail(address, fullName) {
   // Anyone can type anything as a name, so keep web addresses from turning into links in our email.
   const name = fullName.replace(/[^\p{L}\p{M}\s.,'’-]/gu, " ").replace(/\.(?=\S)/g, ". ").replace(/\s+/g, " ").trim().slice(0, 60);
-  const text = EMAIL_TEXT.trim().replace("[Name]", name || "there");
+  const text = EMAIL_TEXT.trim().replace(/\[Name\]/g, name || "there");
   const html = text.replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/\*([^*\n]+)\*/g, "<b>$1</b>")
     .replace(/https?:\/\/\S+/g, url => '<a href="' + url + '">' + url + "</a>")
