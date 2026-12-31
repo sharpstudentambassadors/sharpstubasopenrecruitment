@@ -68,7 +68,6 @@ const PAIRS = [
   ["Your journey starts with one step. Be part of a community that connects, creates, grows, and inspires with SHARP.", "Perjalananmu dimulai dari satu langkah. Jadilah bagian dari komunitas yang terhubung, berkarya, bertumbuh, dan menginspirasi bersama SHARP."],
 
   // registration.html
-  ["Read the guidebook first", "Baca guidebook-nya dulu"],
   ["Guidebook cover", "Sampul guidebook"],
   ["Find the program details, timeline, requirements, benefits and FAQ in one place before you fill in the form.", "Detail program, timeline, syarat, benefit, dan FAQ ada di sini. Baca dulu sebelum mengisi formulir."],
   ["Read it here", "Baca di sini"],
