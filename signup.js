@@ -13,8 +13,7 @@ const UPLOADS = {
   portfolio: { max: 1, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
   twibbon: { max: 1, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
 };
-// signup.html?preview shows the photo and KTM questions before they are switched on.
-if (!ASK_PHOTO_AND_KTM && location.search !== "?preview") {
+if (!ASK_PHOTO_AND_KTM) {
   document.getElementById("identity").remove();
   delete UPLOADS.photo;
   delete UPLOADS.ktm;
