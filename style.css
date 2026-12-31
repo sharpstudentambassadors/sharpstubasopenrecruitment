@@ -162,7 +162,9 @@ footer a:focus-visible{outline-color:#fff;outline-offset:-5px}
 .guide p{font-size:17px;max-width:60ch;margin-bottom:18px}
 .guide .hint{font-size:14px;margin:14px 0 0}
 .letter{display:grid;gap:14px;margin-bottom:28px}
-.letter h2{text-align:left;font-size:clamp(25px,3.2vw,34px);margin:0}
+/* the title sits on the top line, like the form titles do in Safari */
+.letter{position:relative;padding-top:36px}
+.letter h2{position:absolute;left:26px;top:-2px;translate:0 -50%;font-size:clamp(25px,3.2vw,34px);line-height:1.1;margin:0;background:linear-gradient(#fff,#fff) center/100% 9px no-repeat}
 form{display:grid;gap:36px;min-width:0}
 fieldset{display:grid;grid-template-columns:1fr 1fr;gap:20px;min-width:0;padding:26px 26px 30px!important}
 legend{float:left;grid-column:1/-1;font-size:clamp(25px,3.2vw,34px);font-weight:700;line-height:1.1}
