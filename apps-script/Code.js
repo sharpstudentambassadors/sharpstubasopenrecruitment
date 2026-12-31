@@ -139,6 +139,25 @@ function checkEmailText() {
   if (typeof EMAIL_SUBJECT === "undefined" || typeof EMAIL_TEXT === "undefined") {
     throw new Error("The email text is missing: add the script file with EMAIL_SUBJECT and EMAIL_TEXT.");
   }
+  getAttachments();
+}
+
+// The PDF sent along with the email: the newest one next to this Sheet whose name matches EMAIL_FILE (in the second script file).
+// Without that PDF this stops, so nobody gets an email that mentions a missing file. Emails go out by themselves once it is there.
+let attachments;
+function getAttachments() {
+  if (attachments) return attachments;
+  if (typeof EMAIL_FILE === "undefined") return attachments = [];
+  const found = [];
+  const files = getHome().getFilesByType(MIME.pdf);
+  while (files.hasNext()) {
+    const file = files.next();
+    if (EMAIL_FILE.test(file.getName()) && !file.isTrashed()) found.push(file);
+  }
+  if (!found.length) throw new Error("No emails sent: put the UGC brief PDF in the same Drive folder as this Sheet, with \"UGC Brief\" in its name.");
+  found.sort((a, b) => b.getLastUpdated() - a.getLastUpdated());
+  console.log("Attached: " + found[0].getName());
+  return attachments = [found[0].getBlob().setName(EMAIL_FILE_NAME)];
 }
 
 function sendEmail(address, fullName, sentAt = new Date()) {
@@ -154,6 +173,7 @@ function sendEmail(address, fullName, sentAt = new Date()) {
     name: EMAIL_SENDER,
     subject: EMAIL_SUBJECT,
     body: text,
+    attachments: getAttachments(),
     htmlBody: '<div style="max-width:560px;margin:0 auto;font:16px/1.6 Arial,sans-serif;color:#222">'
       + '<img src="' + EMAIL_BANNER + '" width="560" alt="Open Recruitment SHARP Student Ambassadors" style="display:block;width:100%;height:auto;border-radius:14px 14px 0 0">'
       + '<div style="border:1px solid #ddd;border-top:0;border-radius:0 0 14px 14px;padding:24px 24px 8px;overflow-wrap:anywhere">' + html + "</div></div>",
