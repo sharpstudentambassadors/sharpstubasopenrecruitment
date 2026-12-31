@@ -4,6 +4,7 @@ Open recruitment site for SHARP AQUOS Student Ambassador 2027. Plain HTML, CSS a
 
 - `index.html`: landing page
 - `registration.html`, `signup.js`: sign-up form. The three scored essays are limited by `data-words` in `registration.html`; keep it equal to the word limit in the Sheet (Guideline tab)
+- `assets/guidebook/`: the recruitment guidebook, as `guidebook.pdf` for download and `page-*.webp` for reading on the sign-up page. When the guidebook changes, replace both
 - `config.js`: form endpoint and closing date
 - `countdown.js`: live countdown to the closing date
 - `lang.js`: ID/EN button and every translation. If you edit a sentence on a page, edit it here too

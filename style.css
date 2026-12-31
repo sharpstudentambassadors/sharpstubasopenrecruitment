@@ -156,6 +156,11 @@ footer a:focus-visible{outline-color:#fff;outline-offset:-5px}
 .signup aside{position:sticky;top:104px;font-size:15px}
 .signup aside h2{letter-spacing:0;margin-bottom:14px}
 .signup aside p{margin-bottom:14px}
+.guide{grid-column:1/-1;display:grid;grid-template-columns:170px 1fr;gap:32px;align-items:center}
+.guide>img{width:100%;height:auto;border-radius:14px;box-shadow:0 8px 20px #3a101640}
+.guide h2{text-align:left;font-size:clamp(27px,4vw,44px);margin-bottom:14px}
+.guide p{font-size:17px;max-width:60ch;margin-bottom:18px}
+.guide .hint{font-size:14px;margin:14px 0 0}
 .letter{display:grid;gap:14px;margin-bottom:28px}
 form{display:grid;gap:36px;min-width:0}
 fieldset{display:grid;grid-template-columns:1fr 1fr;gap:20px;min-width:0;padding:26px 26px 30px!important}
@@ -212,6 +217,11 @@ textarea{min-height:150px;resize:vertical}
 .example li{margin-bottom:6px}
 .example .btn{display:block;margin-inline:auto}
 .example .foot{position:sticky;bottom:-26px;margin:0 -26px -26px;padding:12px 26px 22px;background:#fff}
+.reader{width:min(860px,100% - 24px)}
+.reader .pages{display:grid;gap:14px}
+.reader .pages img{width:100%;max-height:none;margin:0;border-radius:10px;box-shadow:0 0 0 1px #0002}
+.reader .foot{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.reader .foot .btn{margin:0}
 .trap{position:absolute;left:-9999px}
 .notice{margin-bottom:28px;border-radius:24px;padding:18px 24px;background:#eaf5e5;border:3px solid #4f8341;font-weight:600;scroll-margin-top:110px}
 .notice.bad{background:#fdeced;border-color:var(--red);color:#8f0b12}
@@ -253,6 +263,12 @@ fieldset,.follow,.four,.network{grid-template-columns:1fr}
 .goldt{font-size:64px}
 .card{padding:22px}
 fieldset{padding:22px 18px 24px!important}
+.guide{grid-template-columns:96px 1fr;gap:18px;align-items:start}
+.guide h2{font-size:26px}
+.guide p{font-size:15px}
+.guide .actions .btn{padding:12px 15px;font-size:15px;white-space:nowrap}
+.reader{padding:18px 12px}
+.reader .foot{margin:0 -12px -18px;bottom:-18px;padding:12px}
 .contact{width:100%}
 .contact a{width:100%;justify-content:center}
 .banner{padding:112px 0 44px}

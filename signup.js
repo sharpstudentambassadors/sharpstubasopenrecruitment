@@ -218,7 +218,7 @@ function toggleExplanation() {
   if (!needed) form.availabilityNote.value = "";
 }
 
-for (const opener of form.querySelectorAll("[data-example]")) {
+for (const opener of document.querySelectorAll("[data-example]")) {
   opener.addEventListener("click", () => document.getElementById(opener.dataset.example).showModal());
 }
 for (const dialog of document.querySelectorAll("dialog")) {
