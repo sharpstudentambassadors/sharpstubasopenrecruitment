@@ -32,7 +32,7 @@ Always update the same Apps Script project: open it from My Projects at script.g
 
 Applicants get an email within 12 hours of applying (`EMAIL_AFTER_HOURS` plus up to an hour), unless their status is Rejected or Waitlist. Nothing is sent before `EMAIL_START` in `Code.js`.
 
-The text is not in this public repo. It is in a second file in Apps Script that defines `EMAIL_SUBJECT` and `EMAIL_TEXT` (`[Name]` becomes the applicant's name, `*text*` becomes bold).
+The text is not in this public repo. It is in a second file in Apps Script that defines `EMAIL_SUBJECT` and `EMAIL_TEXT` (`[Name]` becomes the applicant's name, `[Deadline]` becomes 72 hours after they applied, rounded up to the hour, `*text*` becomes bold).
 
 1. Signed in as the account that owns the Sheet (emails are sent from it), save the latest `Code.js` in Apps Script. No new deployment is needed.
 2. Run `sendTestEmail` to get the email yourself, then `startEmails` to switch it on. `stopEmails` switches it off.

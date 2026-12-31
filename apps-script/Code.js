@@ -37,6 +37,7 @@ const ACCOUNTS = ["sharp_ambassador", "dwdg_ugm", "sharpindonesia", "atakribjogj
 // The automatic email. Its subject and text (EMAIL_SUBJECT, EMAIL_TEXT) are in a second script file, not in this public repo.
 const EMAIL_START = "2027-01-01T00:00:00+07:00"; // nothing is sent before this
 const EMAIL_AFTER_HOURS = 10; // hours after someone applies. The check runs hourly, so the email arrives well within 12 hours
+const DEADLINE_HOURS = 72; // hours after someone applies, shown in the email as [Deadline]
 const EMAIL_SKIP = ["Rejected", "Waitlist"]; // no email for applicants with these statuses
 const EMAIL_HEADING = "Email Sent"; // column with the time it was sent; clear a cell to send again
 const EMAIL_SENDER = "SHARP Student Ambassador x DWDG UGM";
@@ -115,7 +116,7 @@ function sendEmails() {
       cell.setValue(new Date()); // marked first, so nobody can get it twice
       SpreadsheetApp.flush();
       try {
-        sendEmail(address, String(get(rows[index], FIELDS.fullName)));
+        sendEmail(address, String(get(rows[index], FIELDS.fullName)), get(rows[index], "Applied"));
       } catch (error) {
         console.error(error);
         cell.setValue("Failed: " + error.message);
@@ -132,10 +133,10 @@ function checkEmailText() {
   }
 }
 
-function sendEmail(address, fullName) {
+function sendEmail(address, fullName, applied = new Date()) {
   // Anyone can type anything as a name, so keep web addresses from turning into links in our email.
   const name = fullName.replace(/[^\p{L}\p{M}\s.,'’-]/gu, " ").replace(/\.(?=\S)/g, ". ").replace(/\s+/g, " ").trim().slice(0, 60);
-  const text = EMAIL_TEXT.trim().replace(/\[Name\]/g, name || "there");
+  const text = EMAIL_TEXT.trim().replace(/\[Name\]/g, name || "there").replace(/\[Deadline\]/g, getDeadline(applied));
   const html = text.replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/\*([^*\n]+)\*/g, "<b>$1</b>")
     .replace(/https?:\/\/\S+/g, url => '<a href="' + url + '">' + url + "</a>")
@@ -149,6 +150,13 @@ function sendEmail(address, fullName) {
       + '<img src="' + EMAIL_BANNER + '" width="560" alt="Open Recruitment SHARP Student Ambassadors" style="display:block;width:100%;height:auto;border-radius:14px 14px 0 0">'
       + '<div style="border:1px solid #ddd;border-top:0;border-radius:0 0 14px 14px;padding:24px 24px 8px;overflow-wrap:anywhere">' + html + "</div></div>",
   });
+}
+
+// The assignment deadline, rounded up to the next full hour, such as "Sunday, 3 January 2027, 14:00 WIB".
+function getDeadline(applied) {
+  const hour = 3600000;
+  const time = Math.ceil((applied.getTime() + DEADLINE_HOURS * hour) / hour) * hour;
+  return Utilities.formatDate(new Date(time), "Asia/Jakarta", "EEEE, d MMMM yyyy, HH:mm") + " WIB";
 }
 
 function doPost(e) {
