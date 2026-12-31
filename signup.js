@@ -38,6 +38,21 @@ function cantMake() {
   return dateBoxes.filter(box => box.checked).map(box => box.value);
 }
 
+// Counts words the way the response Sheet does, where an essay over the limit scores 0.
+function countWords(text) {
+  return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
+
+function tooLong(el) {
+  return countWords(el.value) > Number(el.dataset.words || Infinity);
+}
+
+function updateCount(el) {
+  const counter = document.getElementById(el.id + "-words");
+  counter.querySelector("b").textContent = `${countWords(el.value)}/${el.dataset.words}`;
+  counter.classList.toggle("over", tooLong(el));
+}
+
 function problemWith(el) {
   if (el.name === "unavailable") return form.availability.value !== "No" || cantMake().length ? "" : "Please tick the dates you can't make.";
   if (el.type === "checkbox") return el.checked ? "" : "Please tick this to continue.";
@@ -45,6 +60,7 @@ function problemWith(el) {
   if (el.type === "file") return fileProblem(el);
   const value = el.value.trim();
   if (!value) return el.required ? "Please answer this question." : "";
+  if (tooLong(el)) return `Please shorten your answer to ${el.dataset.words} words or fewer.`;
   if (el.name === "graduation" && value === "Before July 2027") return "This program is for students who will not graduate before July 2027.";
   if (el.name === "email" && !/^\S+@\S+\.\S+$/.test(value)) return "Enter a valid email, like name@email.com.";
   if (el.name === "whatsapp" && !/^\+?\d{9,15}$/.test(value.replace(/[\s-]/g, ""))) return "Enter a valid number, like 081234567890.";
@@ -61,7 +77,7 @@ function check(el) {
     note.id = el.id + "-err";
     note.className = "err";
     el.closest(".field").append(note);
-    el.setAttribute("aria-describedby", note.id);
+    el.setAttribute("aria-describedby", `${el.getAttribute("aria-describedby") || ""} ${note.id}`.trim());
   }
   note.textContent = tr(message);
   el.setAttribute("aria-invalid", String(!!message));
@@ -151,12 +167,14 @@ function toggleExplanation() {
 form.addEventListener("submit", submitForm);
 // Re-check while typing, not on blur: an error vanishing on blur moves the page mid-click.
 form.addEventListener("input", ({ target }) => {
+  if (target.dataset.words) updateCount(target);
   if (target.type === "radio") {
     toggleExplanation();
     return check(document.getElementById("availability"));
   }
   if (target.name === "unavailable") return dateBoxes[0].hasAttribute("aria-invalid") && check(dateBoxes[0]);
-  if (target.closest(".field") && (target.type === "file" || target.tagName === "SELECT" || target.hasAttribute("aria-invalid"))) check(target);
+  if (target.closest(".field") && (target.type === "file" || target.tagName === "SELECT" || target.hasAttribute("aria-invalid") || tooLong(target))) check(target);
 });
+for (const el of form.querySelectorAll("[data-words]")) updateCount(el); // the browser may have restored a draft
 toggleExplanation();
 refreshClosed();
