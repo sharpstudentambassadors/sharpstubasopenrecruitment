@@ -411,6 +411,10 @@ function uploadRequest(file, token) {
 
 // Run from the editor after pasting new code: it asks for permission and says whether files can be saved all at once.
 function testUpload() {
+  const props = PropertiesService.getScriptProperties();
+  props.getKeys().filter(key => key.startsWith("folder:")).forEach(key => props.deleteProperty(key));
+  Object.values(UPLOADS).forEach(rule => getFolderId(rule.folder));
+  ACCOUNTS.forEach(account => getFolderId("@" + account, getFolderId(UPLOADS.follow.folder)));
   const folder = getFolderId(UPLOADS.cv.folder);
   const files = [1, 2].map(n => ({ name: "TES UPLOAD (hapus) " + n + ".txt", mime: "text/plain", bytes: Utilities.newBlob("tes").getBytes(), folder: folder }));
   const token = ScriptApp.getOAuthToken();
@@ -499,14 +503,14 @@ function getFolder() {
   return folder;
 }
 
-// The ID of an upload folder, remembered for a few hours so that not every applicant has to search Drive for it.
+// The ID of an upload folder, remembered so that applicants don't wait while Drive is searched. testUpload finds them all again.
 function getFolderId(name, parentId) {
-  const cache = CacheService.getScriptCache();
+  const props = PropertiesService.getScriptProperties();
   const key = "folder:" + (parentId || "") + "/" + name;
-  let id = cache.get(key);
+  let id = props.getProperty(key);
   if (!id) {
     id = getSubfolder(name, parentId ? DriveApp.getFolderById(parentId) : getFolder()).getId();
-    cache.put(key, id, 6 * 3600);
+    props.setProperty(key, id);
   }
   return id;
 }
