@@ -67,7 +67,7 @@ const PAIRS = [
   ["Yes. Participants who complete the program as required receive a certificate and have a chance to win awards.", "Ya. Peserta yang mengikuti rangkaian sesuai ketentuan mendapat sertifikat dan berkesempatan mendapat penghargaan."],
   ["Your journey starts with one step. Be part of a community that connects, creates, grows, and inspires with SHARP.", "Perjalananmu dimulai dari satu langkah. Jadilah bagian dari komunitas yang terhubung, berkarya, bertumbuh, dan menginspirasi bersama SHARP."],
 
-  // signup.html
+  // registration.html
   ["Apply · SHARP AQUOS Student Ambassador 2027", "Daftar · SHARP AQUOS Student Ambassador 2027"],
   ["Application form for SHARP AQUOS Student Ambassador 2027. Open until 18 January 2027.", "Formulir pendaftaran SHARP AQUOS Student Ambassador 2027. Dibuka sampai 18 Januari 2027."],
   ["SHARP, SHARP AQUOS Student Ambassador, dwdg. Back to home", "SHARP, SHARP AQUOS Student Ambassador, dwdg. Kembali ke beranda"],

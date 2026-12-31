@@ -1,0 +1,7 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/signup", "destination": "/registration", "permanent": true },
+    { "source": "/signup.html", "destination": "/registration", "permanent": true }
+  ]
+}
