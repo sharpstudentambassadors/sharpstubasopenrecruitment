@@ -46,6 +46,7 @@ const EMAIL_HEADING = "Email Sent"; // column with the time it was sent; clear a
 const EMAIL_SENDER = "SHARP Student Ambassador x DWDG UGM";
 const EMAIL_BANNER = "https://sharpstubasopenrecruitment.vercel.app/assets/email-header.jpg"; // shown at the top of the email
 const UGC_HEADING = "Link UGC"; // filled from the UGC form. Its ID (UGC_FORM_ID) is in the second script file too
+const UGC_TIME_HEADING = "UGC Sent"; // when that link was sent; the Countdown column compares it with the deadline
 // The "Change status" list on the Overview tab: row 9 there is row 3 of Applicants, column K is the dropdown.
 const PICKER = { sheet: "Overview", column: 11, firstRow: 9 };
 const MIME = { pdf: "application/pdf", jpg: "image/jpeg", png: "image/png" };
@@ -212,10 +213,18 @@ function saveUgcLinks(e) {
       let index = find(FIELDS.email, response.getRespondentEmail() || answer(isEmail));
       if (index < 0) index = find(FIELDS.fullName, name);
       if (index < 0) { if (!newId || response.getId() === newId) unknown.push(name); }
-      else latest.set(index, { link: link, time: response.getTimestamp() });
+      else {
+        // Sending the same link again keeps its first time, so a repeat after the deadline is not late.
+        const before = latest.get(index);
+        latest.set(index, { link: link, time: before && before.link === link ? before.time : response.getTimestamp() });
+      }
     }
     for (const [index, { link, time }] of latest) {
-      if (String(rows[index][columns[UGC_HEADING] - 1]) === link) continue;
+      const known = String(rows[index][columns[UGC_HEADING] - 1]) === link;
+      if (!known || !rows[index][columns[UGC_TIME_HEADING] - 1]) {
+        sheet.getRange(HEADER_ROW + 1 + index, columns[UGC_TIME_HEADING]).setValue(time);
+      }
+      if (known) continue;
       sheet.getRange(HEADER_ROW + 1 + index, columns[UGC_HEADING]).setValue(asText(link))
         .setNote("Dikirim " + Utilities.formatDate(time, "Asia/Jakarta", "d MMMM yyyy, HH:mm") + " WIB");
     }
@@ -230,7 +239,9 @@ function saveUgcLinks(e) {
 // then puts the formula back so the dropdown keeps showing what Applicants says.
 function onEdit(e) {
   const range = e && e.range;
-  if (!range || range.getSheet().getName() !== PICKER.sheet) return;
+  if (!range) return;
+  if (range.getSheet().getName() === SHEET_NAME) return stampUgcTime(range);
+  if (range.getSheet().getName() !== PICKER.sheet) return;
   if (range.getColumn() > PICKER.column || range.getLastColumn() < PICKER.column) return;
   const overview = range.getSheet();
   const applicants = getSheet();
@@ -245,6 +256,21 @@ function onEdit(e) {
       applicants.getRange(target, statusColumn).setValue(status);
     }
     cell.setFormula(pickerFormula(applicants.getRange(1, statusColumn).getA1Notation().replace(/\d+$/, "")));
+  }
+}
+
+// A UGC link typed in by hand has no time from the form, so it gets the time of the edit. That time can be corrected by hand.
+function stampUgcTime(range) {
+  const sheet = range.getSheet();
+  const headings = sheet.getRange(HEADER_ROW, 1, 1, sheet.getLastColumn()).getValues()[0];
+  const linkColumn = headings.indexOf(UGC_HEADING) + 1;
+  const timeColumn = headings.indexOf(UGC_TIME_HEADING) + 1;
+  if (!linkColumn || !timeColumn || range.getColumn() > linkColumn || range.getLastColumn() < linkColumn) return;
+  for (let row = Math.max(range.getRow(), HEADER_ROW + 1); row <= range.getLastRow(); row++) {
+    const link = sheet.getRange(row, linkColumn).getValue();
+    const time = sheet.getRange(row, timeColumn);
+    if (!link) time.clearContent();
+    else if (!time.getValue()) time.setValue(new Date());
   }
 }
 
@@ -362,7 +388,7 @@ function getColumns(sheet) {
     headings[old] = "Major";
     sheet.getRange(HEADER_ROW, old + 1).setValue("Major");
   }
-  const needed = ["Status", "Applied"].concat(Object.values(FIELDS), Object.values(UPLOADS).map(rule => rule.heading), EMAIL_HEADING, UGC_HEADING);
+  const needed = ["Status", "Applied"].concat(Object.values(FIELDS), Object.values(UPLOADS).map(rule => rule.heading), EMAIL_HEADING, UGC_HEADING, UGC_TIME_HEADING);
   for (const heading of needed) {
     if (headings.includes(heading)) continue;
     headings.push(heading);
