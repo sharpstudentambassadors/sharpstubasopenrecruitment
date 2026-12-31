@@ -40,6 +40,7 @@ const EMAIL_AFTER_HOURS = 10; // hours after someone applies. The check runs hou
 const EMAIL_SKIP = ["Rejected", "Waitlist"]; // no email for applicants with these statuses
 const EMAIL_HEADING = "Email Sent"; // column with the time it was sent; clear a cell to send again
 const EMAIL_SENDER = "SHARP Student Ambassador x DWDG UGM";
+const EMAIL_BANNER = "https://sharpstubasopenrecruitment.vercel.app/assets/email-header.jpg"; // shown at the top of the email
 const MIME = { pdf: "application/pdf", jpg: "image/jpeg", png: "image/png" };
 
 // Run from the editor: prepares the sheet and the upload folders, and asks for permissions.
@@ -145,7 +146,7 @@ function sendEmail(address, fullName) {
     subject: EMAIL_SUBJECT,
     body: text,
     htmlBody: '<div style="max-width:560px;margin:0 auto;font:16px/1.6 Arial,sans-serif;color:#222">'
-      + '<div style="background:#9c2f3d;color:#fff;font-weight:bold;font-size:20px;padding:20px 24px;border-radius:14px 14px 0 0">SHARP Student Ambassador x DWDG UGM</div>'
+      + '<img src="' + EMAIL_BANNER + '" width="560" alt="Open Recruitment SHARP Student Ambassadors" style="display:block;width:100%;height:auto;border-radius:14px 14px 0 0">'
       + '<div style="border:1px solid #ddd;border-top:0;border-radius:0 0 14px 14px;padding:24px 24px 8px;overflow-wrap:anywhere">' + html + "</div></div>",
   });
 }
