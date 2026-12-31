@@ -309,4 +309,14 @@ nav{gap:6px}
 .lang span{padding:7px}
 .btn.small{padding:8px 12px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* soft fade and rise: the top of the page here, the rest on scroll in reveal.js */
+@keyframes rise{from{opacity:0;translate:0 32px}}
+.hero .wrap>div:first-child>*,.hero .frame,.banner .wrap>*{animation:rise .9s cubic-bezier(.2,.7,.2,1) backwards}
+.hero .wrap>div>:nth-child(2),.banner .wrap>:nth-child(2){animation-delay:.12s}
+.hero .wrap>div>:nth-child(3),.banner .wrap>:nth-child(3){animation-delay:.24s}
+.hero .wrap>div>:nth-child(n+4){animation-delay:.36s}
+.hero .frame{animation-delay:.3s}
+.reveal{opacity:0;translate:0 32px}
+.reveal.in{opacity:1;translate:0 0;transition:opacity .9s ease-out,translate .9s cubic-bezier(.2,.7,.2,1)}
+@media print{.reveal{opacity:1;translate:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero .wrap>div:first-child>*,.hero .frame,.banner .wrap>*{animation:none}}
