@@ -2,13 +2,12 @@
 // When you change a sentence in the HTML or in signup.js, change it here too.
 const PAIRS = [
   // Shared
-  ["Open until 18 January 2027", "Pendaftaran dibuka hingga 18 Januari 2027"],
   ["Time left to apply", "Pendaftaran ditutup dalam"],
   ["Applications are now closed", "Pendaftaran telah ditutup"],
   ["Days", "Hari"], ["Hours", "Jam"], ["Minutes", "Menit"], ["Seconds", "Detik"],
 
   // index.html
-  ["Open recruitment for SHARP AQUOS Student Ambassador 2027, for university students in D.I. Yogyakarta. Open until 18 January 2027.", "Open recruitment SHARP AQUOS Student Ambassador 2027 untuk mahasiswa di D.I. Yogyakarta. Pendaftaran dibuka hingga 18 Januari 2027."],
+  ["Open recruitment for SHARP AQUOS Student Ambassador 2027, for university students in D.I. Yogyakarta. Applications 1–18 January 2027.", "Open recruitment SHARP AQUOS Student Ambassador 2027 untuk mahasiswa di D.I. Yogyakarta. Pendaftaran 1–18 Januari 2027."],
   ["Requirements", "Persyaratan"],
   ["Apply", "Daftar"],
   ["Apply now", "Daftar sekarang"],
@@ -86,7 +85,7 @@ const PAIRS = [
   ["Guidebook page 9: FAQ", "Guidebook halaman 9: FAQ"],
   ["Guidebook page 10: How to apply and contacts", "Guidebook halaman 10: Cara mendaftar dan kontak"],
   ["Apply · SHARP AQUOS Student Ambassador 2027", "Daftar · SHARP AQUOS Student Ambassador 2027"],
-  ["Application form for SHARP AQUOS Student Ambassador 2027. Open until 18 January 2027.", "Formulir pendaftaran SHARP AQUOS Student Ambassador 2027. Dibuka hingga 18 Januari 2027."],
+  ["Application form for SHARP AQUOS Student Ambassador 2027. Applications 1–18 January 2027.", "Formulir pendaftaran SHARP AQUOS Student Ambassador 2027. Pendaftaran 1–18 Januari 2027."],
   ["SHARP, SHARP AQUOS Student Ambassador, dwdg. Back to home", "SHARP, SHARP AQUOS Student Ambassador, dwdg. Kembali ke beranda"],
   ["About", "Tentang"], ["the program", "program"],
   ["Before you begin", "Panduan pengisian"],
