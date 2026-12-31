@@ -136,7 +136,13 @@
 
 <dialog class="example" id="photo-example" aria-labelledby="photo-example-title">
   <h2 id="photo-example-title">How to take your photo</h2>
-  <img src="assets/example-photo.svg" width="600" height="800" loading="lazy" alt="Example of a half-body photo">
+  <div class="samples">
+    <figure class="right"><img src="assets/example-photo.jpg" width="620" height="460" loading="lazy" alt=""><figcaption>Correct</figcaption></figure>
+    <figure class="wrong"><img src="assets/example-wrong-dark.jpg" width="308" height="231" loading="lazy" alt=""><figcaption>Face too dark</figcaption></figure>
+    <figure class="wrong"><img src="assets/example-wrong-covered.jpg" width="308" height="231" loading="lazy" alt=""><figcaption>Face covered</figcaption></figure>
+    <figure class="wrong"><img src="assets/example-wrong-far.jpg" width="320" height="240" loading="lazy" alt=""><figcaption>Too far away</figcaption></figure>
+    <figure class="wrong"><img src="assets/example-wrong-clothes.jpg" width="328" height="246" loading="lazy" alt=""><figcaption>Tank top</figcaption></figure>
+  </div>
   <ul>
     <li>Show your body from the waist up.</li>
     <li>Make sure your face is clear and bright, for example by facing the light.</li>
@@ -144,18 +150,18 @@
     <li>Wear proper clothes. No tank tops or revealing clothes.</li>
     <li>Any background is fine, and the photo doesn't have to be formal.</li>
   </ul>
-  <button class="btn" type="button" data-close>Got it</button>
+  <div class="foot"><button class="btn" type="button" data-close>Got it</button></div>
 </dialog>
 <dialog class="example" id="ktm-example" aria-labelledby="ktm-example-title">
   <h2 id="ktm-example-title">How to photograph your KTM</h2>
-  <img src="assets/example-ktm.svg" width="860" height="560" loading="lazy" alt="Example of a clear student ID card photo">
+  <img src="assets/example-ktm.jpg" width="792" height="436" loading="lazy" alt="Example of a clear student ID card photo">
   <ul>
     <li>Show the front of the card, with all four corners in the picture.</li>
     <li>Take it straight from above, on a plain surface.</li>
     <li>Make sure the text is sharp, with no glare or fingers covering it.</li>
     <li>If you have a digital KTM, a screenshot or PDF is fine.</li>
   </ul>
-  <button class="btn" type="button" data-close>Got it</button>
+  <div class="foot"><button class="btn" type="button" data-close>Got it</button></div>
 </dialog>
 </main>
 
