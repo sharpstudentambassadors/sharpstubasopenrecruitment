@@ -24,6 +24,8 @@ The form closes by itself at `CLOSES`. To change it, edit it in both `config.js`
 
 After editing `Code.js`, use Deploy > Manage deployments > Edit > New version so the URL stays the same.
 
+Always update the same Apps Script project: open it from My Projects at script.google.com. If the editor shows an empty `myFunction`, that is a new project. Close it without deploying, because a second project has its own URL and its own email schedule.
+
 ### Automatic email
 
 Applicants get an email about 24 hours after they apply, unless their status is Rejected or Waitlist. Nothing is sent before `EMAIL_START` in `Code.js`.

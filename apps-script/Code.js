@@ -289,12 +289,12 @@ function getHome() {
   return DriveApp.getFileById(SpreadsheetApp.getActiveSpreadsheet().getId()).getParents().next();
 }
 
-// The uploads folder, created next to the Sheet.
+// The uploads folder, next to the Sheet.
 function getFolder() {
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty("FOLDER_ID");
   if (id) return DriveApp.getFolderById(id);
-  const folder = getHome().createFolder(UPLOAD_FOLDER);
+  const folder = getSubfolder(UPLOAD_FOLDER, getHome()); // reuses the folder if the script is ever set up again
   props.setProperty("FOLDER_ID", folder.getId());
   return folder;
 }
