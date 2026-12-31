@@ -39,6 +39,12 @@ The text is not in this public repo. It is in a second file in Apps Script that 
 
 The `Email Sent` column shows when each email went out, or why it failed. Clear a cell to send again. A free Google account can email 100 people a day; the rest go out the next day.
 
+### UGC links
+
+`startUgc` copies the links people send through the UGC form into the `Link UGC` column, now and after every new answer. The newest answer counts, and the cell's note shows when it was sent. Put the form's ID in the second script file as `UGC_FORM_ID`, then run `startUgc` once, signed in as the account that owns the Sheet. No new deployment is needed.
+
+Applicants are matched by email address if the form asks for it, otherwise by full name. If nobody or more than one person matches, the run fails with the name, and Google emails the owner about it.
+
 Never put the Sheet or folder link in this repo: it is public.
 
 ## Publish

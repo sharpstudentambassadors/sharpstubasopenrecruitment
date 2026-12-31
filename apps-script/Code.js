@@ -45,6 +45,7 @@ const EMAIL_SKIP = ["Rejected", "Waitlist"]; // no email for applicants with the
 const EMAIL_HEADING = "Email Sent"; // column with the time it was sent; clear a cell to send again
 const EMAIL_SENDER = "SHARP Student Ambassador x DWDG UGM";
 const EMAIL_BANNER = "https://sharpstubasopenrecruitment.vercel.app/assets/email-header.jpg"; // shown at the top of the email
+const UGC_HEADING = "Link UGC"; // filled from the UGC form. Its ID (UGC_FORM_ID) is in the second script file too
 const MIME = { pdf: "application/pdf", jpg: "image/jpeg", png: "image/png" };
 
 // Run from the editor: prepares the sheet and the upload folders, and asks for permissions.
@@ -162,6 +163,64 @@ function getDeadline(applied) {
   return Utilities.formatDate(new Date(time), "Asia/Jakarta", "EEEE, d MMMM yyyy, HH:mm") + " WIB";
 }
 
+// Run once from the editor to copy UGC links from the UGC form into the Sheet, now and after every new answer. Safe to run again.
+function startUgc() {
+  const form = FormApp.openById(UGC_FORM_ID);
+  const titles = form.getItems().map(item => item.getTitle());
+  if (!titles.some(isUgcLink)) throw new Error('The UGC form has no "Link UGC" question.');
+  ScriptApp.getProjectTriggers()
+    .filter(trigger => trigger.getHandlerFunction() === "saveUgcLinks")
+    .forEach(trigger => ScriptApp.deleteTrigger(trigger));
+  ScriptApp.newTrigger("saveUgcLinks").forForm(form).onFormSubmit().create();
+  console.log("On. UGC links will appear in the Sheet by themselves.");
+  if (!form.collectsEmail() && !titles.some(isEmail)) console.warn("The UGC form does not ask for an email address, so applicants are matched by full name only.");
+  const publicId = form.getPublishedUrl().split("/e/")[1].split("/")[0];
+  if (!EMAIL_TEXT.includes(publicId)) console.warn("The automatic email links to a different form. This form's link is " + form.getPublishedUrl());
+  saveUgcLinks();
+}
+
+const isUgcLink = title => /^link ugc/i.test(title.trim());
+const isEmail = title => /e-?mail/i.test(title);
+
+// Runs after every answer to the UGC form. It goes through all answers, so fixing a name in the Sheet also fixes earlier misses.
+function saveUgcLinks() {
+  const lock = LockService.getDocumentLock();
+  lock.waitLock(60000);
+  const unknown = [];
+  try {
+    const sheet = getSheet();
+    const columns = getColumns(sheet);
+    const count = sheet.getLastRow() - HEADER_ROW;
+    const rows = count > 0 ? sheet.getRange(HEADER_ROW + 1, 1, count, sheet.getLastColumn()).getValues() : [];
+    const tidy = value => String(value).toLowerCase().replace(/\s+/g, " ").trim();
+    const find = (heading, value) => {
+      const matches = rows.flatMap((row, i) => value && tidy(row[columns[heading] - 1]) === tidy(value) ? [i] : []);
+      return matches.length === 1 ? matches[0] : -1; // two people with the same name: don't guess
+    };
+    const latest = new Map(); // row -> its newest answer, since someone may send the form twice
+    for (const response of FormApp.openById(UGC_FORM_ID).getResponses()) {
+      const answers = response.getItemResponses().map(item => ({ title: item.getItem().getTitle(), text: String(item.getResponse()).trim() }));
+      const answer = test => (answers.find(item => test(item.title)) || { text: "" }).text;
+      const link = answer(isUgcLink);
+      const name = answer(title => /^nama lengkap/i.test(title.trim()));
+      if (!link) continue;
+      let index = find(FIELDS.email, response.getRespondentEmail() || answer(isEmail));
+      if (index < 0) index = find(FIELDS.fullName, name);
+      if (index < 0) unknown.push(name);
+      else latest.set(index, { link: link, time: response.getTimestamp() });
+    }
+    for (const [index, { link, time }] of latest) {
+      if (String(rows[index][columns[UGC_HEADING] - 1]) === link) continue;
+      sheet.getRange(HEADER_ROW + 1 + index, columns[UGC_HEADING]).setValue(asText(link))
+        .setNote("Dikirim " + Utilities.formatDate(time, "Asia/Jakarta", "d MMMM yyyy, HH:mm") + " WIB");
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  // Failing here makes Google email the account that owns this script.
+  if (unknown.length) throw new Error("The other links are saved, but no single applicant matches: " + unknown.join(", ") + ". Add these links to the Sheet by hand.");
+}
+
 function doPost(e) {
   try {
     return reply(register(JSON.parse(e.postData.contents)));
@@ -270,7 +329,7 @@ function getColumns(sheet) {
     headings[old] = "Major";
     sheet.getRange(HEADER_ROW, old + 1).setValue("Major");
   }
-  const needed = ["Status", "Applied"].concat(Object.values(FIELDS), Object.values(UPLOADS).map(rule => rule.heading), EMAIL_HEADING);
+  const needed = ["Status", "Applied"].concat(Object.values(FIELDS), Object.values(UPLOADS).map(rule => rule.heading), EMAIL_HEADING, UGC_HEADING);
   for (const heading of needed) {
     if (headings.includes(heading)) continue;
     headings.push(heading);
