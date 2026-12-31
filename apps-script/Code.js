@@ -18,8 +18,6 @@ const FIELDS = {
   residence: "Residence",
   instagram: "Instagram",
   availability: "Dates Available",
-  motivation: "Motivation",
-  experience: "Experience",
   strategy: "Strategy",
   teamwork: "Teamwork",
   ideal: "Ideal Ambassador",

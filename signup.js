@@ -13,7 +13,8 @@ const UPLOADS = {
   portfolio: { max: 1, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
   twibbon: { max: 1, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
 };
-if (!ASK_PHOTO_AND_KTM) {
+// signup.html?preview shows the photo and KTM questions before they are switched on.
+if (!ASK_PHOTO_AND_KTM && location.search !== "?preview") {
   document.getElementById("identity").remove();
   delete UPLOADS.photo;
   delete UPLOADS.ktm;
@@ -150,6 +151,7 @@ async function collect() {
   // A script deployed before the year got its own column reads only "major", so that one keeps both.
   data.majorName = data.major;
   data.major = `${data.major.trim()}, ${data.enrollmentYear.trim()}`;
+  data.motivation = data.experience = "-"; // no longer asked, but older versions of the Apps Script refuse an application without them
   data.files = {};
   for (const name of Object.keys(UPLOADS)) {
     const [kind, account] = name.split("-");
