@@ -197,7 +197,7 @@ textarea{min-height:150px;resize:vertical}
 .example{margin:auto;width:min(520px,100% - 32px);max-height:calc(100dvh - 32px);overflow:auto;border:5px solid #c9303c;border-radius:30px;padding:26px;color:var(--ink)}
 .example::backdrop{background:#2b1014b3}
 .example h2{font-size:24px;letter-spacing:0;margin-bottom:16px}
-.example img{display:block;width:auto;height:auto;max-width:100%;max-height:28dvh;margin:0 auto 16px;border-radius:16px}
+.example img{display:block;width:auto;height:auto;max-width:100%;max-height:32dvh;margin:0 auto 16px;border-radius:16px}
 .example ul{padding-left:20px;margin-bottom:20px;font-size:15px}
 .example li{margin-bottom:6px}
 .example .btn{display:block;margin-inline:auto}
