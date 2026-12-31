@@ -33,18 +33,21 @@ function closedReason(now = Date.now()) {
   return "";
 }
 
-// Pictures over the size limit are replaced by a smaller copy before they are checked and sent.
+// Large pictures are replaced by a smaller copy before they are checked and sent, so submitting is quicker.
+// Portfolio pictures are creative work, so they are only made smaller when over the limit.
 const smaller = new WeakMap(); // chosen file -> its smaller copy
 let shrinking = Promise.resolve(); // pictures are done one at a time, to save memory on phones
 
 const limitOf = el => (UPLOADS[el.name].mb || 5) * MB;
 const filesOf = el => [...el.files].map(file => smaller.get(file) || file);
-const needsShrinking = (el, file) => /\.(jpe?g|png)$/i.test(file.name) && file.size > limitOf(el) && !smaller.has(file);
+const aimOf = el => el.name === "portfolio" ? limitOf(el) : 400 * 1024;
+const needsShrinking = (el, file) => /\.(jpe?g|png)$/i.test(file.name) && file.size > aimOf(el) && !smaller.has(file);
 
 async function shrinkFiles(el) {
   for (const file of [...el.files].filter(file => needsShrinking(el, file))) {
     try {
-      smaller.set(file, await shrink(file, limitOf(el)));
+      const copy = await shrink(file, limitOf(el));
+      if (copy.size < file.size) smaller.set(file, copy);
     } catch (error) {
       console.error(error); // the original stays, so the person is told that it is too big
     }
@@ -58,14 +61,14 @@ async function shrink(file, limit) {
     await image.decode();
     const canvas = document.createElement("canvas");
     const pen = canvas.getContext("2d");
-    for (let side = 2600; side > 700; side *= 0.8) {
+    for (let side = 1800; side > 700; side *= 0.8) {
       const scale = Math.min(1, side / Math.max(image.naturalWidth, image.naturalHeight));
       canvas.width = Math.round(image.naturalWidth * scale);
       canvas.height = Math.round(image.naturalHeight * scale);
       pen.fillStyle = "#fff"; // JPG has no transparency
       pen.fillRect(0, 0, canvas.width, canvas.height);
       pen.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.85));
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
       if (blob && blob.size <= limit) return new File([blob], file.name.replace(/\.\w+$/, ".jpg"), { type: "image/jpeg" });
     }
     throw new Error("Could not make this picture small enough.");
