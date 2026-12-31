@@ -9,6 +9,8 @@ const MAX_TEXT = 5000;
 // Form field -> column heading. Columns are found by heading, so they can be moved but not renamed.
 const FIELDS = {
   fullName: "Full Name",
+  gender: "Jenis kelamin",
+  age: "Usia",
   email: "Email",
   whatsapp: "WhatsApp",
   university: "University",
@@ -17,6 +19,7 @@ const FIELDS = {
   graduation: "Graduation",
   residence: "Residence",
   instagram: "Instagram",
+  tiktok: "Username TikTok",
   availability: "Dates Available",
   strategy: "Strategy",
   teamwork: "Teamwork",

@@ -189,6 +189,9 @@ textarea{min-height:150px;resize:vertical}
 [aria-invalid=true]{border-color:var(--red)!important;box-shadow:0 0 0 1px var(--red)}
 .err{color:#b90f17;font-size:14px;font-weight:600}
 .err:empty{display:none}
+.consent{font-size:15px}
+.consent p{margin:4px 0 8px}
+.consent ol{margin:0;padding-left:22px;display:grid;gap:6px}
 .check{display:grid;grid-template-columns:22px 1fr;gap:4px 12px}
 .check input{width:20px;height:20px;margin-top:2px;accent-color:var(--red)}
 .check label{font-weight:400}

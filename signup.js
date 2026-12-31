@@ -113,6 +113,7 @@ function problemWith(el) {
   if (el.name === "graduation" && value === "Before July 2027") return "This program is for students who will not graduate before July 2027.";
   if (el.name === "email" && !/^\S+@\S+\.\S+$/.test(value)) return "Enter a valid email, like name@email.com.";
   if (el.name === "whatsapp" && !/^\+?\d{9,15}$/.test(value.replace(/[\s-]/g, ""))) return "Enter a valid number, like 081234567890.";
+  if (el.name === "age" && !/^(1[5-9]|[2-9]\d)$/.test(value)) return "Enter your age, like 20.";
   if (el.name === "enrollmentYear" && !/^20[12]\d$/.test(value)) return "Enter a year, like 2024.";
   if (el.name === "portfolioLink" && !/^https?:\/\/\S+\.\S+$/i.test(value)) return "Enter a full link, starting with https://.";
   return "";
