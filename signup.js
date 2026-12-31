@@ -2,16 +2,24 @@ const form = document.getElementById("form");
 const button = document.getElementById("submit");
 const statusBox = document.getElementById("status");
 const dateBoxes = [...form.querySelectorAll("[name=unavailable]")];
-const MAX_FILE = 5 * 1024 * 1024;
-const MAX_TOTAL = 25 * 1024 * 1024; // keeps the request under Apps Script's 50 MB limit
+const MB = 1024 * 1024;
+const MAX_TOTAL = 25 * MB; // keeps the request under Apps Script's 50 MB limit
 const SEND_TIMEOUT = 3 * 60 * 1000;
+// Keep the sizes (mb, 5 unless given) the same as in apps-script/Code.js.
 const UPLOADS = {
+  photo: { max: 1, types: /\.(jpe?g|png)$/i, label: "JPG or PNG" },
+  ktm: { max: 1, mb: 1, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
   cv: { max: 1, types: /\.pdf$/i, label: "PDF" },
   portfolio: { max: 1, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
   twibbon: { max: 1, types: /\.(pdf|jpe?g|png)$/i, label: "PDF, JPG or PNG" },
 };
+if (!ASK_PHOTO_AND_KTM) {
+  document.getElementById("identity").remove();
+  delete UPLOADS.photo;
+  delete UPLOADS.ktm;
+}
 // Proof of following: one upload per Instagram account, all sent as "follow".
-for (const input of form.querySelectorAll("[name^=follow-]")) UPLOADS[input.name] = UPLOADS.twibbon;
+for (const input of form.querySelectorAll("[name^=follow-]")) UPLOADS[input.name] = { ...UPLOADS.twibbon, mb: 1 };
 
 function showStatus(text, bad = false) {
   statusBox.textContent = tr(text);
@@ -31,7 +39,8 @@ function fileProblem(el) {
   if (!files.length) return el.required ? "Please choose a file." : "";
   if (files.length > rule.max) return `Please choose up to ${rule.max} files.`;
   if (files.some(file => !rule.types.test(file.name))) return `This must be a ${rule.label} file.`;
-  return files.some(file => file.size > MAX_FILE) ? "Each file can be up to 5 MB." : "";
+  const mb = rule.mb || 5;
+  return files.some(file => file.size > mb * MB) ? `This file is too big. The limit is ${mb} MB.` : "";
 }
 
 function cantMake() {
@@ -164,6 +173,13 @@ function toggleExplanation() {
   if (!needed) form.availabilityNote.value = "";
 }
 
+for (const opener of form.querySelectorAll("[data-example]")) {
+  opener.addEventListener("click", () => document.getElementById(opener.dataset.example).showModal());
+}
+for (const dialog of document.querySelectorAll("dialog")) {
+  // A click on the dialog itself, not on something in it, is a click outside the box or on its edge.
+  dialog.addEventListener("click", ({ target }) => (target === dialog || target.closest("[data-close]")) && dialog.close());
+}
 form.addEventListener("submit", submitForm);
 // Re-check while typing, not on blur: an error vanishing on blur moves the page mid-click.
 form.addEventListener("input", ({ target }) => {

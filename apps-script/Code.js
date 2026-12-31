@@ -4,7 +4,7 @@ const CLOSES = "2027-01-19T00:00:00+07:00"; // end of 18 January, WIB
 const SHEET_NAME = "Applicants";
 const HEADER_ROW = 2; // row 1 holds the group titles
 const UPLOAD_FOLDER = "Berkas Pendaftar SHARP StuBas 2027";
-const MAX_FILE = 5 * 1024 * 1024;
+const MB = 1024 * 1024;
 const MAX_TEXT = 5000;
 // Form field -> column heading. Columns are found by heading, so they can be moved but not renamed.
 const FIELDS = {
@@ -24,12 +24,15 @@ const FIELDS = {
   teamwork: "Teamwork",
   ideal: "Ideal Ambassador",
 };
-// Upload field -> column heading, Drive subfolder, how many files are allowed, and which types.
+// Upload field -> column heading, Drive subfolder, how many files are allowed, which types, and the size limit
+// (mb, 5 unless given). Keep the sizes the same as in signup.js.
 const UPLOADS = {
+  photo: { heading: "Foto diri formal", folder: "5. Foto Diri", max: 1, types: ["jpg", "png"] },
+  ktm: { heading: "Kartu Tanda Mahasiswa (KTM)", folder: "6. KTM", max: 1, mb: 1, types: ["pdf", "jpg", "png"] },
   cv: { heading: "CV", folder: "1. CV", max: 1, types: ["pdf"] },
   portfolio: { heading: "Portfolio", folder: "2. Portfolio", max: 1, types: ["pdf", "jpg", "png"] },
   twibbon: { heading: "Twibbon Proof", folder: "3. Twibbon Proof", max: 1, types: ["pdf", "jpg", "png"] },
-  follow: { heading: "Follow Proof", folder: "4. Follow Proof", max: 4, types: ["pdf", "jpg", "png"] },
+  follow: { heading: "Follow Proof", folder: "4. Follow Proof", max: 4, mb: 1, types: ["pdf", "jpg", "png"] },
 };
 // Proof of following goes into one subfolder per account, inside "4. Follow Proof".
 const ACCOUNTS = ["sharp_ambassador", "dwdg_ugm", "sharpindonesia", "atakribjogja"];
@@ -177,8 +180,10 @@ function register(data) {
 
   const uploads = {};
   for (const [field, rule] of Object.entries(UPLOADS)) {
-    const files = ((data.files && data.files[field]) || []).map(readFile);
-    const missing = !files.length && field !== "portfolio"; // the portfolio is optional
+    const files = ((data.files && data.files[field]) || []).map(file => readFile(file, (rule.mb || 5) * MB));
+    // The portfolio is optional. The photo and KTM are only required once the form asks for them (see config.js).
+    const asked = !["photo", "ktm"].includes(field) || (data.files && field in data.files);
+    const missing = !files.length && field !== "portfolio" && asked;
     if (missing || files.length > rule.max || files.some(file => !file || !rule.types.includes(file.type))) {
       return fail("Please check your files: " + rule.heading + ".");
     }
@@ -226,11 +231,11 @@ function fail(error) {
 }
 
 // Checks the real contents, not the file name. Returns null for anything not allowed.
-function readFile(file) {
+function readFile(file, limit) {
   const encoded = String((file && file.base64) || "");
-  if (!encoded || encoded.length > MAX_FILE * 1.4) return null;
+  if (!encoded || encoded.length > limit * 1.4) return null;
   const bytes = Utilities.base64Decode(encoded);
-  if (bytes.length > MAX_FILE) return null;
+  if (bytes.length > limit) return null;
   const hex = bytes.slice(0, 4).map(b => ("0" + (b & 255).toString(16)).slice(-2)).join("");
   const type = hex === "25504446" ? "pdf" : hex === "89504e47" ? "png" : hex.startsWith("ffd8ff") ? "jpg" : null;
   return type && { type: type, bytes: bytes, account: ACCOUNTS.includes(file.account) ? file.account : "" };

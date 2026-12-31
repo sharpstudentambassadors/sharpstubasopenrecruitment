@@ -24,6 +24,8 @@ The form closes by itself at `CLOSES`. To change it, edit it in both `config.js`
 
 After editing `Code.js`, use Deploy > Manage deployments > Edit > New version so the URL stays the same.
 
+The photo and KTM questions stay hidden until `ASK_PHOTO_AND_KTM` in `config.js` is `true`. Turn it on only after the `Code.js` that saves them is deployed. Their example pictures are `assets/example-photo.svg` and `assets/example-ktm.svg`.
+
 Always update the same Apps Script project: open it from My Projects at script.google.com. If the editor shows an empty `myFunction`, that is a new project. Close it without deploying, because a second project has its own URL and its own email schedule.
 
 ### Automatic email
