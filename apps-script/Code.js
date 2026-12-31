@@ -46,6 +46,8 @@ const EMAIL_HEADING = "Email Sent"; // column with the time it was sent; clear a
 const EMAIL_SENDER = "SHARP Student Ambassador x DWDG UGM";
 const EMAIL_BANNER = "https://sharpstubasopenrecruitment.vercel.app/assets/email-header.jpg"; // shown at the top of the email
 const UGC_HEADING = "Link UGC"; // filled from the UGC form. Its ID (UGC_FORM_ID) is in the second script file too
+// The "Change status" list on the Overview tab: row 9 there is row 3 of Applicants, column K is the dropdown.
+const PICKER = { sheet: "Overview", column: 11, firstRow: 9 };
 const MIME = { pdf: "application/pdf", jpg: "image/jpeg", png: "image/png" };
 
 // Run from the editor: prepares the sheet and the upload folders, and asks for permissions.
@@ -222,6 +224,34 @@ function saveUgcLinks(e) {
   }
   // Failing here makes Google email the account that owns this script.
   if (unknown.length) throw new Error("The other links are saved, but no single applicant matches: " + unknown.join(", ") + ". Fix the email in the Sheet and run startUgc, or add the link by hand.");
+}
+
+// Runs by itself on every manual edit. Saves a status picked on the Overview tab into the Applicants tab,
+// then puts the formula back so the dropdown keeps showing what Applicants says.
+function onEdit(e) {
+  const range = e && e.range;
+  if (!range || range.getSheet().getName() !== PICKER.sheet) return;
+  if (range.getColumn() > PICKER.column || range.getLastColumn() < PICKER.column) return;
+  const overview = range.getSheet();
+  const applicants = getSheet();
+  const headings = applicants.getRange(HEADER_ROW, 1, 1, applicants.getLastColumn()).getValues()[0];
+  const statusColumn = headings.indexOf("Status") + 1;
+  const nameColumn = headings.indexOf(FIELDS.fullName) + 1;
+  for (let row = Math.max(range.getRow(), PICKER.firstRow); row <= range.getLastRow(); row++) {
+    const cell = overview.getRange(row, PICKER.column);
+    const status = cell.getValue();
+    const target = HEADER_ROW + 1 + row - PICKER.firstRow;
+    if (status && statusColumn && applicants.getRange(target, nameColumn).getValue()) {
+      applicants.getRange(target, statusColumn).setValue(status);
+    }
+    cell.setFormula(pickerFormula(applicants.getRange(1, statusColumn).getA1Notation().replace(/\d+$/, "")));
+  }
+}
+
+function pickerFormula(statusLetter) {
+  const row = "ROW()-" + (PICKER.firstRow - HEADER_ROW - 1);
+  const status = "INDEX(Applicants!$" + statusLetter + ":$" + statusLetter + "," + row + ")";
+  return '=IF(INDEX(Applicants!$E:$E,' + row + ')="","",IF(' + status + '="","New",' + status + '))';
 }
 
 function doPost(e) {

@@ -47,6 +47,10 @@ Applicants are matched by email address if the form asks for it, otherwise by fu
 
 Never put the Sheet or folder link in this repo: it is public.
 
+### Changing a status from the Overview tab
+
+The list on the Overview tab (columns I to K) has a status dropdown per applicant. `onEdit` in `Code.js` saves the choice into the Applicants tab. It works as soon as the code is saved, with no deployment or permission step. The Kanban Board and Accepted tabs are locked formulas that follow the Applicants tab.
+
 ## Publish
 
 On GitHub: Settings > Pages > Deploy from a branch > `main` / root.
