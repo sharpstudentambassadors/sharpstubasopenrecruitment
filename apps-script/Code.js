@@ -22,11 +22,11 @@ const FIELDS = {
   teamwork: "Teamwork",
   ideal: "Ideal Ambassador",
 };
-// Upload field -> column heading, Drive subfolder, how many files are allowed, which types, and the size limit
+// Upload field -> column heading, name in the file name (the heading unless given), Drive subfolder, how many files are allowed, which types, and the size limit
 // (mb, 5 unless given). Keep the sizes the same as in signup.js.
 const UPLOADS = {
-  photo: { heading: "Foto diri formal", folder: "5. Foto Diri", max: 1, types: ["jpg", "png"] },
-  ktm: { heading: "Kartu Tanda Mahasiswa (KTM)", folder: "6. KTM", max: 1, mb: 1, types: ["pdf", "jpg", "png"] },
+  photo: { heading: "Foto diri formal", name: "Foto Diri", folder: "5. Foto Diri", max: 1, types: ["jpg", "png"] },
+  ktm: { heading: "Kartu Tanda Mahasiswa (KTM)", name: "KTM", folder: "6. KTM", max: 1, mb: 1, types: ["pdf", "jpg", "png"] },
   cv: { heading: "CV", folder: "1. CV", max: 1, types: ["pdf"] },
   portfolio: { heading: "Portfolio", folder: "2. Portfolio", max: 1, types: ["pdf", "jpg", "png"] },
   twibbon: { heading: "Twibbon Proof", folder: "3. Twibbon Proof", max: 1, types: ["pdf", "jpg", "png"] },
@@ -36,7 +36,7 @@ const UPLOADS = {
 const ACCOUNTS = ["sharp_ambassador", "dwdg_ugm", "sharpindonesia", "atakribjogja"];
 // The automatic email. Its subject and text (EMAIL_SUBJECT, EMAIL_TEXT) are in a second script file, not in this public repo.
 const EMAIL_START = "2027-01-01T00:00:00+07:00"; // nothing is sent before this
-const EMAIL_AFTER_HOURS = 24; // hours after someone applies
+const EMAIL_AFTER_HOURS = 10; // hours after someone applies. The check runs hourly, so the email arrives well within 12 hours
 const EMAIL_SKIP = ["Rejected", "Waitlist"]; // no email for applicants with these statuses
 const EMAIL_HEADING = "Email Sent"; // column with the time it was sent; clear a cell to send again
 const EMAIL_SENDER = "SHARP Student Ambassador x DWDG UGM";
@@ -204,7 +204,7 @@ function register(data) {
       const rule = UPLOADS[field];
       links[rule.heading] = files.map((file, i) => {
         const account = file.account && "@" + file.account;
-        const name = row.fullName.replace(/[\/\\]/g, " ") + " - " + rule.heading + (account ? " " + account : i ? " " + (i + 1) : "") + "." + file.type;
+        const name = row.fullName.replace(/[\/\\]/g, " ") + " - " + (rule.name || rule.heading) + (account ? " " + account : i ? " " + (i + 1) : "") + "." + file.type;
         const folder = getSubfolder(rule.folder);
         const url = (account ? getSubfolder(account, folder) : folder).createFile(Utilities.newBlob(file.bytes, MIME[file.type], name)).getUrl();
         return { label: account || (files.length > 1 ? "File " + (i + 1) : "Open file"), url: url };
