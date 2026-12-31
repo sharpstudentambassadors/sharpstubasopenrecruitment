@@ -33,6 +33,7 @@ const PAIRS = [
   ["Community projects and a main event with SHARP.", "Proyek komunitas dan acara puncak bersama SHARP."],
   ["Recognition for completing the program.", "Sertifikat resmi setelah menyelesaikan program."],
   ["Communication skills, a networking platform, and a creative portfolio.", "Kemampuan komunikasi, relasi, dan portofolio kreatif."],
+  ["1 January 2027", "1 Januari 2027"], ["18 January 2027", "18 Januari 2027"],
   ["Until 18 January 2027", "Hingga 18 Januari 2027"],
   ["20–24 January 2027", "20–24 Januari 2027"],
   ["6 February 2027", "6 Februari 2027"],
