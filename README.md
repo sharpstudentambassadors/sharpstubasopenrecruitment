@@ -43,7 +43,7 @@ The `Email Sent` column shows when each email went out, or why it failed. Clear 
 
 `startUgc` copies the links people send through the UGC form into the `Link UGC` column, now and after every new answer. The newest answer counts, and the cell's note shows when it was sent. Put the form's ID in the second script file as `UGC_FORM_ID`, then run `startUgc` once, signed in as the account that owns the Sheet. No new deployment is needed.
 
-Applicants are matched by email address if the form asks for it, otherwise by full name. If nobody or more than one person matches, the run fails with the name, and Google emails the owner about it.
+Applicants are matched by email address if the form asks for it, otherwise by full name. If nobody or more than one person matches, the run for that answer fails with the name, and Google emails the owner about it. Fix the email in the Sheet and run `startUgc`, or add the link by hand.
 
 Never put the Sheet or folder link in this repo: it is public.
 

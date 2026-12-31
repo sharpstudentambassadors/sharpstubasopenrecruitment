@@ -182,8 +182,10 @@ function startUgc() {
 const isUgcLink = title => /^link ugc/i.test(title.trim());
 const isEmail = title => /e-?mail/i.test(title);
 
-// Runs after every answer to the UGC form. It goes through all answers, so fixing a name in the Sheet also fixes earlier misses.
-function saveUgcLinks() {
+// Runs after every answer to the UGC form. It goes through all answers, so fixing an email or name in the Sheet also fixes earlier misses.
+// The form trigger passes the new answer, so only that one is reported. A run from the editor reports every miss.
+function saveUgcLinks(e) {
+  const newId = e && e.response && e.response.getId();
   const lock = LockService.getDocumentLock();
   lock.waitLock(60000);
   const unknown = [];
@@ -206,7 +208,7 @@ function saveUgcLinks() {
       if (!link) continue;
       let index = find(FIELDS.email, response.getRespondentEmail() || answer(isEmail));
       if (index < 0) index = find(FIELDS.fullName, name);
-      if (index < 0) unknown.push(name);
+      if (index < 0) { if (!newId || response.getId() === newId) unknown.push(name); }
       else latest.set(index, { link: link, time: response.getTimestamp() });
     }
     for (const [index, { link, time }] of latest) {
@@ -218,7 +220,7 @@ function saveUgcLinks() {
     lock.releaseLock();
   }
   // Failing here makes Google email the account that owns this script.
-  if (unknown.length) throw new Error("The other links are saved, but no single applicant matches: " + unknown.join(", ") + ". Add these links to the Sheet by hand.");
+  if (unknown.length) throw new Error("The other links are saved, but no single applicant matches: " + unknown.join(", ") + ". Fix the email in the Sheet and run startUgc, or add the link by hand.");
 }
 
 function doPost(e) {
