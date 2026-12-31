@@ -318,30 +318,48 @@ function register(data) {
     uploads[field] = files;
   }
 
+  // Files are saved before the lock is taken, so applicants who submit together don't wait for each other's uploads.
+  const taken = sheet => {
+    const column = sheet.getLastColumn() ? sheet.getRange(HEADER_ROW, 1, 1, sheet.getLastColumn()).getValues()[0].indexOf(FIELDS.email) + 1 : 0;
+    const count = sheet.getLastRow() - HEADER_ROW;
+    return column > 0 && count > 0 && sheet.getRange(HEADER_ROW + 1, column, count, 1).getValues().flat()
+      .some(email => String(email).toLowerCase() === row.email);
+  };
+  const used = "This email address has already been used to apply.";
+  if (taken(getSheet())) return fail(used);
+
+  const wanted = []; // every file to save: where, under which name, and which link in the Sheet it becomes
+  const folders = {};
+  const folderId = (name, parent) => folders[name] || (folders[name] = getFolderId(name, parent));
+  for (const [field, files] of Object.entries(uploads)) {
+    const rule = UPLOADS[field];
+    files.forEach((file, i) => {
+      const account = file.account && "@" + file.account;
+      const name = row.fullName.replace(/[\/\\]/g, " ") + " - " + (rule.name || rule.heading) + (account ? " " + account : i ? " " + (i + 1) : "") + "." + file.type;
+      const folder = folderId(rule.folder);
+      wanted.push({ heading: rule.heading, label: account || (files.length > 1 ? "File " + (i + 1) : "Open file"),
+        name: name, mime: MIME[file.type], bytes: file.bytes, folder: account ? folderId(account, folder) : folder });
+    });
+  }
+  const saved = saveFiles(wanted);
+
   const lock = LockService.getScriptLock();
-  lock.waitLock(20000);
+  lock.waitLock(30000);
   try {
     const sheet = getSheet();
     const columns = getColumns(sheet);
-    const count = sheet.getLastRow() - HEADER_ROW;
-    const emails = count > 0 ? sheet.getRange(HEADER_ROW + 1, columns[FIELDS.email], count, 1).getValues().flat() : [];
-    if (emails.some(email => String(email).toLowerCase() === row.email)) return fail("This email address has already been used to apply.");
+    if (taken(sheet)) { // the same person sent the form twice at once
+      saved.forEach(file => DriveApp.getFileById(file.id).setTrashed(true));
+      return fail(used);
+    }
 
     const values = { Status: "New", Applied: now };
     for (const [field, heading] of Object.entries(FIELDS)) values[heading] = asText(row[field]);
     const links = {};
-    for (const [field, files] of Object.entries(uploads)) {
-      const rule = UPLOADS[field];
-      links[rule.heading] = files.map((file, i) => {
-        const account = file.account && "@" + file.account;
-        const name = row.fullName.replace(/[\/\\]/g, " ") + " - " + (rule.name || rule.heading) + (account ? " " + account : i ? " " + (i + 1) : "") + "." + file.type;
-        const folder = getSubfolder(rule.folder);
-        const url = (account ? getSubfolder(account, folder) : folder).createFile(Utilities.newBlob(file.bytes, MIME[file.type], name)).getUrl();
-        return { label: account || (files.length > 1 ? "File " + (i + 1) : "Open file"), url: url };
-      });
-      if (field === "portfolio" && link) links[rule.heading].push({ label: "Open link", url: link });
-      values[rule.heading] = links[rule.heading].map(item => item.url).join("\n");
-    }
+    Object.keys(uploads).forEach(field => { links[UPLOADS[field].heading] = []; });
+    wanted.forEach((file, i) => links[file.heading].push({ label: file.label, url: saved[i].url }));
+    if (link && links[UPLOADS.portfolio.heading]) links[UPLOADS.portfolio.heading].push({ label: "Open link", url: link });
+    for (const [heading, items] of Object.entries(links)) values[heading] = items.map(item => item.url).join("\n");
     const headings = Object.keys(columns).sort((a, b) => columns[a] - columns[b]);
     const cells = Array(columns[headings[headings.length - 1]]).fill("");
     headings.forEach(heading => { if (heading in values) cells[columns[heading] - 1] = values[heading]; });
@@ -352,6 +370,55 @@ function register(data) {
     lock.releaseLock();
   }
   return { ok: true };
+}
+
+// Saves all the files at the same time through the Drive API. Any file that fails that way is saved one by one instead.
+function saveFiles(files) {
+  let responses = [];
+  try {
+    const token = ScriptApp.getOAuthToken();
+    responses = UrlFetchApp.fetchAll(files.map(file => uploadRequest(file, token)));
+  } catch (error) {
+    console.error(error);
+  }
+  return files.map((file, i) => {
+    const response = responses[i];
+    if (response && response.getResponseCode() === 200) {
+      const made = JSON.parse(response.getContentText());
+      return { id: made.id, url: made.webViewLink };
+    }
+    if (response) console.error(response.getContentText());
+    const made = DriveApp.getFolderById(file.folder).createFile(Utilities.newBlob(file.bytes, file.mime, file.name));
+    return { id: made.getId(), url: made.getUrl() };
+  });
+}
+
+function uploadRequest(file, token) {
+  const edge = "sharp-" + Utilities.getUuid();
+  const bytesOf = text => Utilities.newBlob(text).getBytes();
+  const head = "--" + edge + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"
+    + JSON.stringify({ name: file.name, parents: [file.folder] })
+    + "\r\n--" + edge + "\r\nContent-Type: " + file.mime + "\r\n\r\n";
+  return {
+    url: "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,webViewLink",
+    method: "post",
+    contentType: "multipart/related; boundary=" + edge,
+    headers: { Authorization: "Bearer " + token },
+    payload: bytesOf(head).concat(file.bytes, bytesOf("\r\n--" + edge + "--")),
+    muteHttpExceptions: true,
+  };
+}
+
+// Run from the editor after pasting new code: it asks for permission and says whether files can be saved all at once.
+function testUpload() {
+  const folder = getFolderId(UPLOADS.cv.folder);
+  const files = [1, 2].map(n => ({ name: "TES UPLOAD (hapus) " + n + ".txt", mime: "text/plain", bytes: Utilities.newBlob("tes").getBytes(), folder: folder }));
+  const token = ScriptApp.getOAuthToken();
+  const responses = UrlFetchApp.fetchAll(files.map(file => uploadRequest(file, token)));
+  const failed = responses.find(response => response.getResponseCode() !== 200);
+  responses.filter(response => response.getResponseCode() === 200)
+    .forEach(response => DriveApp.getFileById(JSON.parse(response.getContentText()).id).setTrashed(true));
+  console.log(failed ? "NOT YET: " + failed.getContentText() : "OK: files are saved all at once.");
 }
 
 function fail(error) {
@@ -430,6 +497,18 @@ function getFolder() {
   const folder = getSubfolder(UPLOAD_FOLDER, getHome()); // reuses the folder if the script is ever set up again
   props.setProperty("FOLDER_ID", folder.getId());
   return folder;
+}
+
+// The ID of an upload folder, remembered for a few hours so that not every applicant has to search Drive for it.
+function getFolderId(name, parentId) {
+  const cache = CacheService.getScriptCache();
+  const key = "folder:" + (parentId || "") + "/" + name;
+  let id = cache.get(key);
+  if (!id) {
+    id = getSubfolder(name, parentId ? DriveApp.getFolderById(parentId) : getFolder()).getId();
+    cache.put(key, id, 6 * 3600);
+  }
+  return id;
 }
 
 // One subfolder per kind of file, created the first time it is needed.

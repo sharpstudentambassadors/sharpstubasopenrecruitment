@@ -25,6 +25,8 @@ The form closes by itself at `CLOSES`. To change it, edit it in both `config.js`
 
 After editing `Code.js`, use Deploy > Manage deployments > Edit > New version so the URL stays the same.
 
+To keep submitting quick, the script saves all uploads at once through the Drive API. In the Apps Script editor add the service once (Services > + > Drive API), then run `testUpload` and allow the permissions; the log should say OK. Without it the files are still saved, one by one.
+
 `ASK_PHOTO_AND_KTM` in `config.js` shows the photo and KTM questions. Keep it `true` only while the deployed `Code.js` saves them. Their example pictures are `assets/example-*.jpg`.
 
 Always update the same Apps Script project: open it from My Projects at script.google.com. If the editor shows an empty `myFunction`, that is a new project. Close it without deploying, because a second project has its own URL and its own email schedule.
