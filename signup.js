@@ -33,14 +33,54 @@ function closedReason(now = Date.now()) {
   return "";
 }
 
+// Pictures over the size limit are replaced by a smaller copy before they are checked and sent.
+const smaller = new WeakMap(); // chosen file -> its smaller copy
+let shrinking = Promise.resolve(); // pictures are done one at a time, to save memory on phones
+
+const limitOf = el => (UPLOADS[el.name].mb || 5) * MB;
+const filesOf = el => [...el.files].map(file => smaller.get(file) || file);
+const needsShrinking = (el, file) => /\.(jpe?g|png)$/i.test(file.name) && file.size > limitOf(el) && !smaller.has(file);
+
+async function shrinkFiles(el) {
+  for (const file of [...el.files].filter(file => needsShrinking(el, file))) {
+    try {
+      smaller.set(file, await shrink(file, limitOf(el)));
+    } catch (error) {
+      console.error(error); // the original stays, so the person is told that it is too big
+    }
+  }
+}
+
+async function shrink(file, limit) {
+  const image = new Image();
+  image.src = URL.createObjectURL(file);
+  try {
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    const pen = canvas.getContext("2d");
+    for (let side = 2600; side > 700; side *= 0.8) {
+      const scale = Math.min(1, side / Math.max(image.naturalWidth, image.naturalHeight));
+      canvas.width = Math.round(image.naturalWidth * scale);
+      canvas.height = Math.round(image.naturalHeight * scale);
+      pen.fillStyle = "#fff"; // JPG has no transparency
+      pen.fillRect(0, 0, canvas.width, canvas.height);
+      pen.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.85));
+      if (blob && blob.size <= limit) return new File([blob], file.name.replace(/\.\w+$/, ".jpg"), { type: "image/jpeg" });
+    }
+    throw new Error("Could not make this picture small enough.");
+  } finally {
+    URL.revokeObjectURL(image.src);
+  }
+}
+
 function fileProblem(el) {
   const rule = UPLOADS[el.name];
-  const files = [...el.files];
+  const files = filesOf(el);
   if (!files.length) return el.required ? "Please choose a file." : "";
   if (files.length > rule.max) return `Please choose up to ${rule.max} files.`;
   if (files.some(file => !rule.types.test(file.name))) return `This must be a ${rule.label} file.`;
-  const mb = rule.mb || 5;
-  return files.some(file => file.size > mb * MB) ? `This file is too big. The limit is ${mb} MB.` : "";
+  return files.some(file => file.size > limitOf(el)) ? `This file is too big. The limit is ${rule.mb || 5} MB.` : "";
 }
 
 function cantMake() {
@@ -113,7 +153,7 @@ async function collect() {
   data.files = {};
   for (const name of Object.keys(UPLOADS)) {
     const [kind, account] = name.split("-");
-    const files = await Promise.all([...form[name].files].map(async file => ({ name: file.name, account, base64: await readBase64(file) })));
+    const files = await Promise.all(filesOf(form[name]).map(async file => ({ name: file.name, account, base64: await readBase64(file) })));
     data.files[kind] = (data.files[kind] || []).concat(files);
   }
   return data;
@@ -122,10 +162,13 @@ async function collect() {
 async function submitForm(event) {
   event.preventDefault();
   if (closedReason()) return refreshClosed();
+  button.disabled = true; // a picture may still be getting smaller
+  await shrinking;
+  button.disabled = false;
   const fields = [...form.querySelectorAll(".field input, .field select, .field textarea")].filter(el => el.id !== "availabilityNo" && !dateBoxes.slice(1).includes(el));
   const wrong = fields.filter(el => !check(el));
   if (wrong.length) return wrong[0].focus();
-  const total = Object.keys(UPLOADS).flatMap(name => [...form[name].files]).reduce((sum, file) => sum + file.size, 0);
+  const total = Object.keys(UPLOADS).flatMap(name => filesOf(form[name])).reduce((sum, file) => sum + file.size, 0);
   if (total > MAX_TOTAL) {
     showStatus("Your files add up to more than 25 MB. Please use smaller files, or a link for your portfolio.", true);
     return statusBox.focus();
@@ -189,7 +232,12 @@ form.addEventListener("input", ({ target }) => {
     return check(document.getElementById("availability"));
   }
   if (target.name === "unavailable") return dateBoxes[0].hasAttribute("aria-invalid") && check(dateBoxes[0]);
-  if (target.closest(".field") && (target.type === "file" || target.tagName === "SELECT" || target.hasAttribute("aria-invalid") || tooLong(target))) check(target);
+  if (target.type === "file") {
+    if (![...target.files].some(file => needsShrinking(target, file))) return check(target);
+    shrinking = shrinking.then(() => shrinkFiles(target)).then(() => check(target));
+    return;
+  }
+  if (target.closest(".field") && (target.tagName === "SELECT" || target.hasAttribute("aria-invalid") || tooLong(target))) check(target);
 });
 for (const el of form.querySelectorAll("[data-words]")) updateCount(el); // the browser may have restored a draft
 toggleExplanation();
