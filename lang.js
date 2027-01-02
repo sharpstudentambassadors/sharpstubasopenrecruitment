@@ -231,7 +231,7 @@ const PAIRS = [
   ["Enter a year, like 2024.", "Masukkan tahun, misalnya 2024."],
   ["Enter a full link, starting with https://.", "Masukkan link lengkap yang diawali https://."],
   ["Your files add up to more than 25 MB. Please use smaller files, or a link for your portfolio.", "Total ukuran file melebihi 25 MB. Gunakan file yang lebih kecil atau cantumkan link untuk portofolio."],
-  ["Please wait, don't leave the browser. This can take a minute or two.", "Mohon tunggu, jangan tinggalkan browser. Prosesnya bisa memakan waktu satu hingga dua menit."],
+  ["Please wait, don't leave the browser.", "Mohon tunggu, jangan tinggalkan browser."],
   ["We've received your application! Please check your email regularly for the next stage.", "Pendaftaranmu sudah kami terima! Periksa email secara berkala untuk informasi tahap berikutnya."],
   ["We couldn't confirm that your application arrived. Check your connection and submit again. If it then says your email has already been used, we have your application.", "Kami belum bisa memastikan pendaftaranmu sudah masuk. Periksa koneksi internet, lalu kirim ulang. Jika muncul pesan bahwa email sudah digunakan, berarti pendaftaranmu sudah kami terima."],
   ["Some answers are missing. Please check the form again.", "Ada jawaban yang belum diisi. Mohon periksa kembali formulirnya."],
