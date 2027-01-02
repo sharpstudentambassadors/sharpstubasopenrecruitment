@@ -41,7 +41,7 @@ The text is not in this public repo. It is in a second file in Apps Script that 
 1. Signed in as the account that owns the Sheet (emails are sent from it), save the latest `Code.js` in Apps Script. No new deployment is needed.
 2. Run `sendTestEmail` to get the email yourself, then `startEmails` to switch it on. `stopEmails` switches it off.
 
-If the second file also defines `EMAIL_FILE` (a pattern for the file name) and `EMAIL_FILE_NAME`, the newest matching PDF in the same Drive folder as the Sheet, or in its `Guidebooks` folder, is attached. If there is none, no email is sent until it is there. To replace it, upload the new PDF and trash the old one.
+If the second file also defines `EMAIL_FILE` (a pattern for the file name) and `EMAIL_FILE_NAME`, the newest matching PDF in the same Drive folder as the Sheet, or in its `Guidebooks Student Ambassadors` folder, is attached. If there is none, no email is sent until it is there. To replace it, upload the new PDF and trash the old one.
 
 The `Email Sent` column shows when each email went out, or why it failed. Clear a cell to send again. A free Google account can email 100 people a day; the rest go out the next day.
 

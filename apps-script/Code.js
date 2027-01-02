@@ -143,7 +143,7 @@ function checkEmailText() {
   getAttachments();
 }
 
-// The PDF sent along with the email: the newest one next to this Sheet, or in the "Guidebooks" folder there, whose name
+// The PDF sent along with the email: the newest one next to this Sheet, or in the "Guidebooks Student Ambassadors" folder there, whose name
 // matches EMAIL_FILE (in the second script file).
 // Without that PDF this stops, so nobody gets an email that mentions a missing file. Emails go out by themselves once it is there.
 let attachments;
@@ -152,7 +152,7 @@ function getAttachments() {
   if (typeof EMAIL_FILE === "undefined") return attachments = [];
   const home = getHome();
   const folders = [home];
-  const guidebooks = home.getFoldersByName("Guidebooks");
+  const guidebooks = home.getFoldersByName("Guidebooks Student Ambassadors");
   while (guidebooks.hasNext()) folders.push(guidebooks.next());
   const found = [];
   folders.forEach((folder) => {
@@ -162,7 +162,7 @@ function getAttachments() {
       if (EMAIL_FILE.test(file.getName()) && !file.isTrashed()) found.push(file);
     }
   });
-  if (!found.length) throw new Error("No emails sent: put the UGC brief PDF in the \"Guidebooks\" folder next to this Sheet, with \"UGC Brief\" in its name.");
+  if (!found.length) throw new Error("No emails sent: put the UGC brief PDF in the \"Guidebooks Student Ambassadors\" folder next to this Sheet, with \"UGC Brief\" in its name.");
   found.sort((a, b) => b.getLastUpdated() - a.getLastUpdated());
   console.log("Attached: " + found[0].getName());
   return attachments = [found[0].getBlob().setName(EMAIL_FILE_NAME)];
