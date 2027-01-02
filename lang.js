@@ -188,6 +188,7 @@ const PAIRS = [
   ["Mask and sunglasses on", "Memakai masker dan kacamata hitam"],
   ["Face cut off by the frame", "Wajah terpotong bingkai"],
   ["Not centred", "Posisi terlalu ke pinggir"],
+  ["Make sure you mention @sharp_ambassador, @dwdg_ugm and @sharpindonesia, and post from a public Instagram account.", "Pastikan kamu mention @sharp_ambassador, @dwdg_ugm, dan @sharpindonesia, serta unggah di akun Instagram yang publik."],
   ["Open the Canva template", "Buka template Canva"],
   ["Copy caption", "Salin caption"],
   ["Copied!", "Tersalin!"],
