@@ -21,6 +21,26 @@ if (!ASK_PHOTO_AND_KTM) {
 // Proof of following: one upload per Instagram account, all sent as "follow".
 for (const input of form.querySelectorAll("[name^=follow-]")) UPLOADS[input.name] = { ...UPLOADS.twibbon, mb: 1 };
 
+// The "please wait" box covers the page while an application is being sent, and can't be closed by hand.
+const sendingBox = document.getElementById("sending");
+const warnBeforeLeaving = event => event.preventDefault();
+let awake; // keeps the phone's screen on, because a locked phone can break off the upload
+
+function setSending(on) {
+  if (on) {
+    statusBox.hidden = true;
+    sendingBox.showModal();
+    addEventListener("beforeunload", warnBeforeLeaving);
+    awake = navigator.wakeLock?.request("screen").catch(() => null);
+  } else {
+    sendingBox.close();
+    removeEventListener("beforeunload", warnBeforeLeaving);
+    awake?.then(lock => lock?.release());
+  }
+}
+sendingBox.addEventListener("keydown", event => event.key === "Escape" && event.preventDefault());
+sendingBox.addEventListener("cancel", event => event.preventDefault()); // the back gesture on Android
+
 function showStatus(text, bad = false) {
   statusBox.textContent = tr(text);
   statusBox.classList.toggle("bad", bad);
@@ -181,7 +201,7 @@ async function submitForm(event) {
 
   button.disabled = true;
   button.textContent = tr("Submitting…");
-  showStatus("Sending your answers and files. This can take up to a minute or two, so please keep this page open.");
+  setSending(true);
   const giveUp = new AbortController();
   const timer = setTimeout(() => giveUp.abort(), SEND_TIMEOUT);
   try {
@@ -199,6 +219,7 @@ async function submitForm(event) {
     button.textContent = tr("Submit application");
   } finally {
     clearTimeout(timer);
+    setSending(false);
   }
   statusBox.focus();
 }
