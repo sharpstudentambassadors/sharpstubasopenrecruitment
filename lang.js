@@ -11,7 +11,7 @@ const PAIRS = [
   ["Requirements", "Persyaratan"],
   ["Apply", "Daftar"],
   ["Apply now", "Daftar sekarang"],
-  ["See the program", "Lihat program"],
+  ["View Guidebook", "Lihat Guidebook"],
   ["SHARP Student Ambassador 2027 is a collaboration between SHARP Indonesia and DWDG UGM for university students in D.I. Yogyakarta who want to grow, create, and make a real impact.", "SHARP Student Ambassador 2027 adalah program kolaborasi SHARP Indonesia dan DWDG UGM bagi mahasiswa di D.I. Yogyakarta yang ingin mengembangkan diri, berkarya, dan memberi dampak nyata."],
   ["Illustration of students with the words Calling all Students in Yogyakarta", "Ilustrasi mahasiswa dengan tulisan Calling all Students in Yogyakarta"],
   ["Through mentoring, creative content, and collaborative projects, you'll step out of your comfort zone, turn ideas into work, and connect with students from many backgrounds.", "Melalui mentoring, pembuatan konten, dan proyek kolaboratif, kamu akan mencoba hal baru, mewujudkan ide menjadi karya, dan mengenal mahasiswa dari berbagai latar belakang."],

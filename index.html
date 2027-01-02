@@ -46,7 +46,7 @@
       <div class="countdown" id="countdown" role="timer" aria-label="Pendaftaran ditutup dalam" hidden></div>
       <div class="actions">
         <a class="btn" href="registration">Daftar sekarang</a>
-        <a class="btn ghost" href="#program">Lihat program</a>
+        <button class="btn ghost" type="button" data-example="guide-view">Lihat Guidebook</button>
       </div>
     </div>
     <div class="frame"><img src="assets/hero.jpg" width="1200" height="1055" alt="Ilustrasi mahasiswa dengan tulisan Calling all Students in Yogyakarta"><img aria-hidden="true" class="spark" src="assets/sparkle.svg" alt="" width="100" height="100" style="left:-34px;top:-30px;width:78px"></div>
@@ -229,7 +229,7 @@
       <p>Your journey starts with one step. Be part of a community that connects, creates, grows, and inspires with SHARP.</p>
       <div class="actions">
         <a class="btn" href="registration">Daftar sekarang</a>
-        <a class="btn ghost" href="https://www.instagram.com/sharp_ambassador/">@sharp_ambassador</a>
+        <button class="btn ghost" type="button" data-example="guide-view">Lihat Guidebook</button>
       </div>
     </div>
     <img class="cubie" src="assets/cubie.webp" width="640" height="813" loading="lazy" alt="">
@@ -248,9 +248,27 @@
   </div>
   <svg hidden><symbol id="ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.4" cy="6.6" r=".7" fill="currentColor"/></symbol></svg>
 </footer>
+<dialog class="example reader" id="guide-view" aria-labelledby="guide-view-title">
+  <h2 id="guide-view-title">Program Guidebook</h2>
+  <div class="pages">
+    <img src="assets/guidebook/page-1.webp" width="1100" height="1555" loading="lazy" alt="Guidebook halaman 1: Sampul">
+    <img src="assets/guidebook/page-2.webp" width="1100" height="1555" loading="lazy" alt="Guidebook halaman 2: Daftar isi">
+    <img src="assets/guidebook/page-3.webp" width="1100" height="1555" loading="lazy" alt="Guidebook halaman 3: Tentang program">
+    <img src="assets/guidebook/page-4.webp" width="1100" height="1555" loading="lazy" alt="Guidebook halaman 4: Proyek dan manfaat">
+    <img src="assets/guidebook/page-5.webp" width="1100" height="1555" loading="lazy" alt="Guidebook halaman 5: Timeline rekrutmen">
+    <img src="assets/guidebook/page-6.webp" width="1100" height="1555" loading="lazy" alt="Guidebook halaman 6: Detail proses rekrutmen">
+    <img src="assets/guidebook/page-7.webp" width="1100" height="1555" loading="lazy" alt="Guidebook halaman 7: Persyaratan pendaftaran">
+    <img src="assets/guidebook/page-8.webp" width="1100" height="1555" loading="lazy" alt="Guidebook halaman 8: Benefit program">
+    <img src="assets/guidebook/page-9.webp" width="1100" height="1555" loading="lazy" alt="Guidebook halaman 9: FAQ">
+    <img src="assets/guidebook/page-10.webp" width="1100" height="1555" loading="lazy" alt="Guidebook halaman 10: Cara mendaftar dan kontak">
+  </div>
+  <div class="foot"><a class="btn" href="assets/guidebook/guidebook.pdf" download="SHARP Student Ambassador 2027 Guidebook.pdf">Download PDF</a><button class="btn ghost" type="button" data-close>Tutup</button></div>
+</dialog>
+
 <script src="config.js"></script>
 <script src="lang.js"></script>
 <script src="countdown.js"></script>
 <script src="reveal.js"></script>
+<script src="dialogs.js"></script>
 </body>
 </html>

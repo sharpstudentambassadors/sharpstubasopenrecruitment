@@ -221,13 +221,6 @@ function toggleExplanation() {
   if (!needed) form.availabilityNote.value = "";
 }
 
-for (const opener of document.querySelectorAll("[data-example]")) {
-  opener.addEventListener("click", () => document.getElementById(opener.dataset.example).showModal());
-}
-for (const dialog of document.querySelectorAll("dialog")) {
-  // A click on the dialog itself, not on something in it, is a click outside the box or on its edge.
-  dialog.addEventListener("click", ({ target }) => (target === dialog || target.closest("[data-close]")) && dialog.close());
-}
 form.addEventListener("submit", submitForm);
 // Re-check while typing, not on blur: an error vanishing on blur moves the page mid-click.
 form.addEventListener("input", ({ target }) => {
