@@ -55,6 +55,8 @@ const PAIRS = [
   ["A positive, enthusiastic attitude", "Positif dan antusias"],
   ["Curiosity and eagerness to learn", "Ingin tahu dan mau belajar"],
   ["Confidence", "Percaya diri"],
+  ["Can students from outside D.I. Yogyakarta apply?", "Apakah mahasiswa dari luar D.I. Yogyakarta boleh mendaftar?"],
+  ["No. This program is only for students who live in D.I. Yogyakarta.", "Tidak. Program ini khusus untuk mahasiswa yang tinggal di D.I. Yogyakarta."],
   ["Do I need experience as a content creator?", "Apakah harus berpengalaman sebagai content creator?"],
   ["No. We mainly look at your creativity, willingness to learn, and potential to grow.", "Tidak. Kami lebih mempertimbangkan kreativitas, kemauan belajar, dan potensimu untuk berkembang."],
   ["Is there a minimum number of followers?", "Apakah ada jumlah minimum followers?"],
