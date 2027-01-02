@@ -248,6 +248,7 @@ textarea{min-height:150px;resize:vertical}
 .example .pair figure::before{content:"✕";display:grid;place-items:center;width:40px;height:40px;margin:0 auto 8px;border-radius:50%;background:#b3202c;color:#fff;font-size:22px;line-height:1}
 .example .pair .right::before{content:"✓";background:#3f7a2f}
 .example .pair figcaption::before{content:none}
+.example .pair figcaption{font-size:11px;font-weight:400;opacity:.6}
 .example ol,.example ul{padding-left:20px;margin-bottom:8px;font-size:15px}
 .example li{margin-bottom:6px}
 .example .btn{display:block;width:fit-content;margin-inline:auto}
