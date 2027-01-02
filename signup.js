@@ -21,25 +21,23 @@ if (!ASK_PHOTO_AND_KTM) {
 // Proof of following: one upload per Instagram account, all sent as "follow".
 for (const input of form.querySelectorAll("[name^=follow-]")) UPLOADS[input.name] = { ...UPLOADS.twibbon, mb: 1 };
 
-// The "please wait" box covers the page while an application is being sent, and can't be closed by hand.
-const sendingBox = document.getElementById("sending");
+// The spinner and "please wait" line under the button, shown while an application is being sent.
+const sendingNote = document.getElementById("sending");
 const warnBeforeLeaving = event => event.preventDefault();
 let awake; // keeps the phone's screen on, because a locked phone can break off the upload
 
 function setSending(on) {
+  sendingNote.hidden = !on;
   if (on) {
     statusBox.hidden = true;
-    sendingBox.showModal();
+    sendingNote.scrollIntoView({ block: "nearest", behavior: "instant" });
     addEventListener("beforeunload", warnBeforeLeaving);
     awake = navigator.wakeLock?.request("screen").catch(() => null);
   } else {
-    sendingBox.close();
     removeEventListener("beforeunload", warnBeforeLeaving);
     awake?.then(lock => lock?.release());
   }
 }
-sendingBox.addEventListener("keydown", event => event.key === "Escape" && event.preventDefault());
-sendingBox.addEventListener("cancel", event => event.preventDefault()); // the back gesture on Android
 
 function showStatus(text, bad = false) {
   statusBox.textContent = tr(text);
