@@ -242,6 +242,9 @@ textarea{min-height:150px;resize:vertical}
 .samples figcaption::before{content:"✕ ";color:#b3202c}
 .samples .right figcaption::before{content:"✓ ";color:#3f7a2f}
 @media(max-width:520px){.samples{grid-template-columns:1fr 1fr}.samples .wrong img{max-height:11dvh}}
+.example .pair{grid-template-columns:1fr 1fr;margin-top:16px}
+.example .pair .right{grid-column:auto}
+.example .pair img{width:100%;max-height:none}
 .example ol,.example ul{padding-left:20px;margin-bottom:8px;font-size:15px}
 .example li{margin-bottom:6px}
 .example .btn{display:block;width:fit-content;margin-inline:auto}
