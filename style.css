@@ -213,6 +213,7 @@ label,.label{font-weight:600;font-size:15px}
 .option input{width:20px!important;height:20px;accent-color:var(--red)}
 .option label{font-weight:400}
 .hint{font-size:14px;color:var(--muted)}
+.link{font:inherit;color:#b90f17;background:none;border:0;padding:6px 0;text-decoration:underline;cursor:pointer}
 .count{display:flex;justify-content:space-between;gap:12px}
 .count.over b{color:#b90f17}
 input:not([type=checkbox],[type=radio]),select,textarea{width:100%;font:400 16px Poppins,sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 16px}

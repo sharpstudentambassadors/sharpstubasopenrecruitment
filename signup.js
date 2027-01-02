@@ -190,6 +190,7 @@ async function submitForm(event) {
     const result = await response.json();
     if (!result.ok) throw Object.assign(new Error(), { userMessage: result.error });
     form.hidden = true;
+    clearDraft();
     document.getElementById("letter").hidden = true;
     showStatus("We've received your application! Please check your email regularly for the next stage.");
   } catch (error) {

@@ -205,6 +205,9 @@ const PAIRS = [
   ["I understand that my personal information will not be used for anything other than recruitment without my further consent.", "Saya memahami bahwa informasi pribadi saya tidak akan digunakan untuk tujuan lain di luar kepentingan rekrutmen tanpa persetujuan lebih lanjut dari saya."],
   ["I have read and agree to the statement above.", "Saya telah membaca dan menyetujui pernyataan di atas."],
   ["Submit application", "Kirim pendaftaran"],
+  ["Your progress is saved on this device only, so you can leave and continue later in the same browser. Using a shared device?", "Progresmu hanya tersimpan di perangkat ini, jadi kamu bisa melanjutkannya nanti di browser yang sama. Memakai perangkat bersama?"],
+  ["Delete saved answers", "Hapus jawaban tersimpan"],
+  ["Delete everything you have filled in on this device?", "Hapus semua yang sudah kamu isi di perangkat ini?"],
 
   // Messages from signup.js and Code.js
   ["Submitting…", "Sedang mengirim…"],

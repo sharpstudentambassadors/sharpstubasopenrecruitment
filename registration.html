@@ -79,7 +79,10 @@
       <p>Warm regards,<br>SHARP Student Ambassador Team<br>SHARP Indonesia × DWDG UGM</p>
     </div>
     <form id="form" novalidate>
-      <p class="hint">All questions are required.</p>
+      <div>
+        <p class="hint">All questions are required.</p>
+        <p class="hint" id="draft" hidden>Your progress is saved on this device only, so you can leave and continue later in the same browser. Using a shared device? <button class="link" type="button" id="draft-clear">Delete saved answers</button></p>
+      </div>
       <fieldset class="card">
         <legend><span class="st" data-t="Personal Information">Personal Information</span></legend>
         <div class="field full"><label for="fullName">Full Name</label><input id="fullName" name="fullName" autocomplete="name" maxlength="120" required></div>
@@ -255,5 +258,6 @@ Wish me luck on this journey! ✨
 <script src="reveal.js"></script>
 <script src="dialogs.js"></script>
 <script src="signup.js"></script>
+<script src="draft.js"></script>
 </body>
 </html>
