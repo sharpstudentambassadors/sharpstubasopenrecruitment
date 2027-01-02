@@ -1,6 +1,6 @@
 // Receives sign-ups from registration.html: one row per applicant in this Sheet,
 // uploads in a private Drive folder. Setup steps are in README.md.
-const CLOSES = "2027-01-19T00:00:00+07:00"; // end of 18 January, WIB
+const CLOSES = "2027-01-22T00:00:00+07:00"; // end of 21 January, WIB
 const SHEET_NAME = "Applicants";
 const HEADER_ROW = 2; // row 1 holds the group titles
 const UPLOAD_FOLDER = "Berkas Pendaftar SHARP StuBas 2027";
