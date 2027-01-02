@@ -181,7 +181,7 @@ const PAIRS = [
   ["Post it on your Instagram feed with the caption below. Replace [Nama] and [Universitas] with your own.", "Unggah ke feed Instagram dengan caption di bawah. Ganti [Nama] dan [Universitas] dengan datamu."],
   ["Share it to your Instagram Story too. The Story template will be added here soon.", "Bagikan juga ke Instagram Story. Template Story akan segera ditambahkan di sini."],
   ["Take a screenshot of your post and upload it in this form.", "Ambil screenshot unggahanmu, lalu unggah di formulir ini."],
-  ["Wrong: face covered and cut off", "Salah: wajah tertutup dan terpotong"],
+  ["Wrong: face covered", "Salah: wajah tertutup"],
   ["Open the Canva template", "Buka template Canva"],
   ["Copy caption", "Salin caption"],
   ["Copied!", "Tersalin!"],
