@@ -46,6 +46,7 @@ const EMAIL_HEADING = "Email Sent"; // column with the time it was sent; clear a
 const EMAIL_SENDER = "SHARP Student Ambassador x DWDG UGM";
 const EMAIL_BANNER = "https://sharpstubasopenrecruitment.vercel.app/assets/email-header.jpg"; // shown at the top of the email
 const UGC_HEADING = "Link UGC"; // filled from the UGC form. Its ID (UGC_FORM_ID) is in the second script file too
+const UGC_THEME_HEADING = "Tema UGC"; // the theme chosen in the UGC form, so assessors know what to score against
 const UGC_TIME_HEADING = "UGC Sent"; // when that link was sent; the Countdown column compares it with the deadline
 // The "Change status" list on the Overview tab: row 9 there is row 3 of Applicants, column K is the dropdown.
 const PICKER = { sheet: "Overview", column: 11, firstRow: 9 };
@@ -194,16 +195,17 @@ function getDeadline(sentAt) {
   return Utilities.formatDate(new Date(time), "Asia/Jakarta", "EEEE, d MMMM yyyy, HH:mm") + " WIB";
 }
 
-// Run once from the editor to copy UGC links from the UGC form into the Sheet, now and after every new answer. Safe to run again.
+// Run once from the editor to copy UGC links and themes from the UGC form into the Sheet, now and after every new answer. Safe to run again.
 function startUgc() {
   const form = FormApp.openById(UGC_FORM_ID);
   const titles = form.getItems().map(item => item.getTitle());
   if (!titles.some(isUgcLink)) throw new Error('The UGC form has no "Link UGC" question.');
+  if (!titles.some(isUgcTheme)) console.warn('The UGC form has no "Tema UGC" question, so that column stays empty.');
   ScriptApp.getProjectTriggers()
     .filter(trigger => trigger.getHandlerFunction() === "saveUgcLinks")
     .forEach(trigger => ScriptApp.deleteTrigger(trigger));
   ScriptApp.newTrigger("saveUgcLinks").forForm(form).onFormSubmit().create();
-  console.log("On. UGC links will appear in the Sheet by themselves.");
+  console.log("On. UGC links and themes will appear in the Sheet by themselves.");
   if (!form.collectsEmail() && !titles.some(isEmail)) console.warn("The UGC form does not ask for an email address, so applicants are matched by full name only.");
   const publicId = form.getPublishedUrl().split("/e/")[1].split("/")[0];
   if (!EMAIL_TEXT.includes(publicId)) console.warn("The automatic email links to a different form. This form's link is " + form.getPublishedUrl());
@@ -211,6 +213,7 @@ function startUgc() {
 }
 
 const isUgcLink = title => /^link ugc/i.test(title.trim());
+const isUgcTheme = title => /^tema ugc/i.test(title.trim());
 const isEmail = title => /e-?mail/i.test(title);
 
 // Runs after every answer to the UGC form. It goes through all answers, so fixing an email or name in the Sheet also fixes earlier misses.
@@ -243,10 +246,13 @@ function saveUgcLinks(e) {
       else {
         // Sending the same link again keeps its first time, so a repeat after the deadline is not late.
         const before = latest.get(index);
-        latest.set(index, { link: link, time: before && before.link === link ? before.time : response.getTimestamp() });
+        latest.set(index, { link: link, theme: answer(isUgcTheme), time: before && before.link === link ? before.time : response.getTimestamp() });
       }
     }
-    for (const [index, { link, time }] of latest) {
+    for (const [index, { link, theme, time }] of latest) {
+      if (theme && String(rows[index][columns[UGC_THEME_HEADING] - 1]) !== theme) {
+        sheet.getRange(HEADER_ROW + 1 + index, columns[UGC_THEME_HEADING]).setValue(asText(theme));
+      }
       const known = String(rows[index][columns[UGC_HEADING] - 1]) === link;
       if (!known || !rows[index][columns[UGC_TIME_HEADING] - 1]) {
         sheet.getRange(HEADER_ROW + 1 + index, columns[UGC_TIME_HEADING]).setValue(time);
@@ -486,7 +492,7 @@ function getColumns(sheet) {
     headings[old] = "Major";
     sheet.getRange(HEADER_ROW, old + 1).setValue("Major");
   }
-  const needed = ["Status", "Applied"].concat(Object.values(FIELDS), Object.values(UPLOADS).map(rule => rule.heading), EMAIL_HEADING, UGC_HEADING, UGC_TIME_HEADING);
+  const needed = ["Status", "Applied"].concat(Object.values(FIELDS), Object.values(UPLOADS).map(rule => rule.heading), EMAIL_HEADING, UGC_HEADING, UGC_THEME_HEADING, UGC_TIME_HEADING);
   for (const heading of needed) {
     if (headings.includes(heading)) continue;
     headings.push(heading);
