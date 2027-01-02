@@ -175,6 +175,7 @@ const PAIRS = [
   ["Yes, all dates.", "Bisa hadir di semua tanggal"],
   ["No, with explanation", "Tidak bisa hadir di sebagian tanggal"],
   ["Why can't you make these dates?", "Mengapa kamu tidak bisa hadir pada tanggal tersebut?"],
+  ["How To Post Twibbon", "Cara Posting Twibbon"],
   ["Upload proof that you have posted the twibbon.", "Unggah bukti bahwa kamu sudah mengunggah twibbon."],
   ["JPG, PNG or PDF, up to 5 MB", "JPG, PNG, atau PDF, maksimal 5 MB"],
   ["Upload proof that you have followed each Instagram account", "Unggah bukti follow untuk setiap akun Instagram"],
