@@ -34,7 +34,7 @@ const PAIRS = [
   ["Communication skills, a networking platform, and a creative portfolio.", "Kemampuan komunikasi, relasi, dan portofolio kreatif."],
   ["1 January 2027", "1 Januari 2027"], ["18 January 2027", "18 Januari 2027"],
   ["1–18 January 2027", "1–18 Januari 2027"],
-  ["1–21 January 2027", "1–21 Januari 2027"],
+  ["1–22 January 2027", "1–22 Januari 2027"],
   ["6 February 2027", "6 Februari 2027"],
   ["13 February 2027", "13 Februari 2027"],
   ["Stage 1: Application & CV", "Tahap 1: Application & CV"],
